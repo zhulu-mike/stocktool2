@@ -323,7 +323,7 @@ def doinit(context):
             ],
             [
                 ["2024-09-23", "2026-06-30", "牛市全段"],
-                ["2026-08-31", "2026-09-01", "牛市后期"],
+                ["2026-11-13", "2026-11-16", "牛市后期"],
                 ["2026-06-30", today_str, "牛市后期"],
                 ["2026-07-31", today_str, "科技反弹"],
             ],
@@ -651,7 +651,7 @@ def doinit(context):
         diff_dfcf_wpg()
         pass
     elif flag==55555:
-        calculate_my_profit('202610')
+        calculate_my_profit('202611')
     elif flag==666:
         calculate_attention()
     elif flag==777:

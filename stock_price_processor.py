@@ -447,6 +447,9 @@ class StockPirceProcessor:
         ret3 = get_symbols(1010, sec_type2=101001, symbols=ret, skip_st=True, trade_date=date, df=True)
         ret3 = ret3["symbol"].tolist()
         print("剔除ST后的股票数量=", len(ret3), date)
+        # 剔除9和2开头的代码
+        ret3 = [s for s in ret3 if not s.split('.')[-1].startswith(('9', '2'))]
+        print("剔除9和2开头后的股票数量=", len(ret3), date)
         datas = stk_get_daily_mktvalue_pt(symbols=ret3, trade_date=date,  fields='tot_mv', df= False)
         mvs = {}
         for i in range(len(datas)):

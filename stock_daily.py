@@ -312,7 +312,7 @@ final_report = f"""{target_date}操作：
 ==================================================================
 各种杂毛超市仓位90。
 ==================================================================
-ST组合，仓位27，当日收益{st_shipan_daily}%，本月收益{st_monthly_index}%。
+ST组合，仓位4，当日收益{st_shipan_daily}%，本月收益{st_monthly_index}%。
 ==================================================================
 本日：ST重整{st_reorg_daily}%，ST等权 {st_equal_daily}%，ST星等权{st_star_daily}%，ST板块{st_sector_daily}%，涨超5%{st_up_5pct}支，跌超5%{st_down_5pct}支。
 本月：ST重整{st_reorg_monthly}%，ST等权 {st_equal_monthly}%，ST星等权{st_star_monthly}%，ST板块{st_sector_monthly}%。

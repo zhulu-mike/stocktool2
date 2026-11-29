@@ -651,7 +651,7 @@ def doinit(context):
         diff_dfcf_wpg()
         pass
     elif flag==55555:
-        calculate_my_profit('202611')
+        calculate_my_profit('202610',"2026-11-25")
     elif flag==666:
         calculate_attention()
     elif flag==777:
@@ -662,6 +662,9 @@ def doinit(context):
         download_all_stock_balance(rpt_type=12,start_date="2010-01-01",end_date="2026-06-30")
     elif flag==888:
         fetch_dfcf_rzrq()
+    elif flag==889:
+        context.stock_announce_processor.try_load_all_announcements()
+        context.stock_announce_processor.UpdateAllStockAnnounce(all_a_stocks, True)
     
 
 

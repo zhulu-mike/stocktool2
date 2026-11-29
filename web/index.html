@@ -62,6 +62,18 @@
         <input id="bond-price-max" name="bond_price_max" type="number" step="1" placeholder="最大价格" />
       </div>
 
+      <div class="year-filter-group">
+        <label>剩余规模筛选：</label>
+        <input id="left-market-value-min" name="left_market_value_min" type="number" step="0.1" placeholder="最小规模(亿)" />
+        <input id="left-market-value-max" name="left_market_value_max" type="number" step="0.1" placeholder="最大规模(亿)" />
+      </div>
+
+      <div class="year-filter-group">
+        <label>转股溢价率筛选：</label>
+        <input id="premium-rate-min" name="premium_rate_min" type="number" step="1" placeholder="最小溢价率(%)" />
+        <input id="premium-rate-max" name="premium_rate_max" type="number" step="1" placeholder="最大溢价率(%)" />
+      </div>
+
       <div class="status-filter-group">
         <label for="status-filter-toggle">强赎状态筛选：</label>
         <div class="multi-select-dropdown" id="status-filter-dropdown">

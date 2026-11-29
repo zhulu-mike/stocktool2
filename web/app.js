@@ -236,6 +236,10 @@ function applyFilters() {
   const yearLeftMax = parseFloat(document.getElementById('year-left-max').value);
   const bondPriceMin = parseFloat(document.getElementById('bond-price-min').value);
   const bondPriceMax = parseFloat(document.getElementById('bond-price-max').value);
+  const leftMarketValueMin = parseFloat(document.getElementById('left-market-value-min').value);
+  const leftMarketValueMax = parseFloat(document.getElementById('left-market-value-max').value);
+  const premiumRateMin = parseFloat(document.getElementById('premium-rate-min').value);
+  const premiumRateMax = parseFloat(document.getElementById('premium-rate-max').value);
 
   filteredData = data.filter(row => {
     if (searchQuery) {
@@ -251,6 +255,12 @@ function applyFilters() {
 
     if (!isNaN(bondPriceMin) && parseFloat(row.bond_price) < bondPriceMin) return false;
     if (!isNaN(bondPriceMax) && parseFloat(row.bond_price) > bondPriceMax) return false;
+
+    if (!isNaN(leftMarketValueMin) && parseFloat(row.left_market_value) < leftMarketValueMin) return false;
+    if (!isNaN(leftMarketValueMax) && parseFloat(row.left_market_value) > leftMarketValueMax) return false;
+
+    if (!isNaN(premiumRateMin) && parseFloat(row.premium_rate) < premiumRateMin) return false;
+    if (!isNaN(premiumRateMax) && parseFloat(row.premium_rate) > premiumRateMax) return false;
 
     const statusCheckboxes = document.querySelectorAll('#status-filter-menu input[type="checkbox"]:checked');
     if (statusCheckboxes.length > 0) {
@@ -392,6 +402,10 @@ function setupEventListeners() {
     document.getElementById('year-left-max').value = '';
     document.getElementById('bond-price-min').value = '';
     document.getElementById('bond-price-max').value = '';
+    document.getElementById('left-market-value-min').value = '';
+    document.getElementById('left-market-value-max').value = '';
+    document.getElementById('premium-rate-min').value = '';
+    document.getElementById('premium-rate-max').value = '';
     document.querySelectorAll('#status-filter-menu input[type="checkbox"]').forEach(cb => cb.checked = false);
     applyFilters();
   });

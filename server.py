@@ -12,6 +12,8 @@ import subprocess
 import sys
 import bisect
 import re
+import threading
+from datetime import datetime
 
 # 公告处理器（延迟导入）
 stock_announce_processor = None
@@ -613,6 +615,43 @@ def init_announce_processor():
         stock_announce_processor.load_all_announcements()
         print("公告处理器初始化完成")
 
+
+def reload_announce_data():
+    """从磁盘重新加载全部公告数据，用新字典整体替换旧缓存，避免并发读到半成品数据"""
+    global stock_announce_processor
+    try:
+        init_announce_processor()
+        dir_path = os.path.abspath(os.path.join("stocks", "announce"))
+        new_data = {}
+        for filename in os.listdir(dir_path):
+            if not filename.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(dir_path, filename), "r", encoding="utf-8") as f:
+                    new_data[filename[:-5]] = json.load(f)
+            except Exception as e:
+                print(f"读取 {filename} 时出错: {e}")
+        stock_announce_processor.all_stocks_announce = new_data
+        print(f"公告数据重新加载完成，共 {len(new_data)} 只股票")
+    except Exception as exc:
+        print(f"重新加载公告数据失败: {exc}", flush=True)
+        traceback.print_exc()
+
+
+def announce_reload_worker():
+    """后台线程：每天 23 点后重新加载一次公告数据"""
+    last_reload_date = None
+    while True:
+        try:
+            now = datetime.now()
+            if now.hour >= 23 and last_reload_date != now.date():
+                print(f"[{now:%Y-%m-%d %H:%M:%S}] 开始重新加载公告数据", flush=True)
+                reload_announce_data()
+                last_reload_date = now.date()
+        except Exception:
+            traceback.print_exc()
+        time.sleep(60)
+
 REMOTE_BASE = "https://push2.eastmoney.com/api/qt/clist/get"
 FIELD_LIST = "f12,f13,f14,f1,f2,f4,f3,f152,f232,f233,f234,f229,f230,f231,f235,f236,f154,f237,f238,f239,f240,f241,f227,f242,f26,f243"
 FILTER = "b:MK0354"
@@ -1124,7 +1163,10 @@ if __name__ == "__main__":
     # 启动时加载股票基础数据和标签数据到内存（公告数据延迟加载）
     load_stock_base()
     load_stock_labels()
-    
+
+    # 启动后台线程，每天 23 点后重新加载一次公告数据
+    threading.Thread(target=announce_reload_worker, daemon=True).start()
+
     port = 8000
     server = HTTPServer(("0.0.0.0", port), RealtimeProxyHandler)
     print(f"Serving at http://localhost:{port}")

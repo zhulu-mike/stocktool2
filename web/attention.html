@@ -107,6 +107,10 @@
                 <th data-sort="min_change">距最低价涨幅</th>
                 <th data-sort="min_price">最低价</th>
                 <th data-sort="latest_price">上日收盘价</th>
+                <th data-sort="change_2d">近2日涨幅</th>
+                <th data-sort="change_3d">近3日涨幅</th>
+                <th data-sort="change_4d">近4日涨幅</th>
+                <th data-sort="change_7d">近7日涨幅</th>
             </tr>
         </thead>
         <tbody id="stock-body"></tbody>
@@ -154,6 +158,14 @@
                 const todayClass = todayChange != null ? (todayChange >= 0 ? 'up' : 'down') : '';
                 const minClass = minChange != null ? (minChange >= 0 ? 'up' : 'down') : '';
                 const bullClass = bullChange != null ? (bullChange >= 0 ? 'up' : 'down') : '';
+                const change2d = stock.change_2d;
+                const change3d = stock.change_3d;
+                const change4d = stock.change_4d;
+                const change7d = stock.change_7d;
+                const change2dClass = change2d != null ? (change2d >= 0 ? 'up' : 'down') : '';
+                const change3dClass = change3d != null ? (change3d >= 0 ? 'up' : 'down') : '';
+                const change4dClass = change4d != null ? (change4d >= 0 ? 'up' : 'down') : '';
+                const change7dClass = change7d != null ? (change7d >= 0 ? 'up' : 'down') : '';
                 tr.innerHTML = `
                     <td>${i + 1}</td>
                     <td>${stock.code}</td>
@@ -165,6 +177,10 @@
                     <td class="${minClass}">${minChange != null ? minChange + '%' : '-'}</td>
                     <td>${stock.min_price ?? '-'}</td>
                     <td>${stock.latest_price ?? '-'}</td>
+                    <td class="${change2dClass}">${change2d != null ? change2d + '%' : '-'}</td>
+                    <td class="${change3dClass}">${change3d != null ? change3d + '%' : '-'}</td>
+                    <td class="${change4dClass}">${change4d != null ? change4d + '%' : '-'}</td>
+                    <td class="${change7dClass}">${change7d != null ? change7d + '%' : '-'}</td>
                 `;
                 tbody.appendChild(tr);
             });

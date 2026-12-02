@@ -651,7 +651,7 @@ def doinit(context):
         diff_dfcf_wpg()
         pass
     elif flag==55555:
-        calculate_my_profit('202610',"2026-11-25")
+        calculate_my_profit('202611')
     elif flag==666:
         calculate_attention()
     elif flag==777:
@@ -1048,6 +1048,18 @@ def calculate_attention():
     with open('stocks/all_base.json', 'r', encoding='utf-8') as f:
         base_data = json.load(f)
     base_dict = {item['stock_code']: item.get('stock_name', '') for item in base_data}
+    # 部分宽基ETF不在all_base.json中，硬编码名称以便页面正确展示
+    etf_names = {
+        '510310': '沪深300',
+        '510500': '中证500',
+        '512100': '中证1000',
+        '563300': '中证2000',
+        '588000': '科创50',
+        '159915': '创业板',
+    }
+    for code, name in etf_names.items():
+        if not base_dict.get(code):
+            base_dict[code] = name
 
     processor = stock_price_processor.StockPirceProcessor()
 
@@ -1125,6 +1137,20 @@ def calculate_attention():
             latest_price = prices[-1]
             min_change = round((latest_price - min_price) / min_price * 100, 2) if min_price else 0
 
+            # 记录前1/2/3/4/7个交易日的收盘价（相对于最新收盘价）
+            n_prices = len(prices)
+            close_prev_1 = round(prices[-2], 2) if n_prices >= 2 else None
+            close_prev_2 = round(prices[-3], 2) if n_prices >= 3 else None
+            close_prev_3 = round(prices[-4], 2) if n_prices >= 4 else None
+            close_prev_4 = round(prices[-5], 2) if n_prices >= 5 else None
+            close_prev_7 = round(prices[-8], 2) if n_prices >= 8 else None
+
+            # 预先按最新收盘价计算近N日涨跌幅（计算当日盈亏时再按当前价刷新）
+            change_2d = round((latest_price - close_prev_2) / close_prev_2 * 100, 2) if close_prev_2 else None
+            change_3d = round((latest_price - close_prev_3) / close_prev_3 * 100, 2) if close_prev_3 else None
+            change_4d = round((latest_price - close_prev_4) / close_prev_4 * 100, 2) if close_prev_4 else None
+            change_7d = round((latest_price - close_prev_7) / close_prev_7 * 100, 2) if close_prev_7 else None
+
             # 牛市起点相关字段
             bull_start_price = bull_first_price.get(symbol)
             if bull_start_price is not None:
@@ -1142,6 +1168,15 @@ def calculate_attention():
                 "min_change": min_change,
                 "bull_start_price": bull_start_price_r,
                 "bull_change": bull_change,
+                "close_prev_1": close_prev_1,
+                "close_prev_2": close_prev_2,
+                "close_prev_3": close_prev_3,
+                "close_prev_4": close_prev_4,
+                "close_prev_7": close_prev_7,
+                "change_2d": change_2d,
+                "change_3d": change_3d,
+                "change_4d": change_4d,
+                "change_7d": change_7d,
             }
             group_result.append(item)
 
@@ -1193,6 +1228,10 @@ def calculate_attention_profit():
                 item['current_price'] = round(cur_price, 2)
                 item['today_change'] = today_change
                 item['min_change'] = min_change
+                # 近N日涨跌幅：当前价相对N个交易日前的收盘价
+                for n in (2, 3, 4, 7):
+                    base = item.get(f'close_prev_{n}')
+                    item[f'change_{n}d'] = round((cur_price - base) / base * 100, 2) if base else None
             else:
                 item['current_price'] = None
                 item['today_change'] = None

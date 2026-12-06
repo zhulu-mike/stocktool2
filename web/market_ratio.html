@@ -65,10 +65,18 @@
     const currentSource = document.getElementById('current-source');
     
     let chartInstance = null;
-    
+
+    function withCacheBust(url) {
+      return url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+    }
+
+    function fetchFresh(url) {
+      return fetch(withCacheBust(url), { cache: 'no-store' });
+    }
+
     async function loadDataSourceList() {
       try {
-        const response = await fetch('../stocks/agg/');
+        const response = await fetchFresh('../stocks/agg/');
         const html = await response.text();
         const parser = new DOMParser();
         const doc = parser.parseFromString(html, 'text/html');
@@ -112,7 +120,7 @@
       dataStatus.textContent = '加载中...';
       
       try {
-        const response = await fetch('../stocks/agg/' + fileName);
+        const response = await fetchFresh('../stocks/agg/' + fileName);
         const data = await response.json();
         
         if (!data || data.length === 0) {
@@ -273,7 +281,7 @@
       wpgStatus.textContent = '加载中...';
       
       try {
-        const response = await fetch('../stocks/wpg_mk.json');
+        const response = await fetchFresh('../stocks/wpg_mk.json');
         const data = await response.json();
         
         if (!data || Object.keys(data).length === 0) {

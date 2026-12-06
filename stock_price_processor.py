@@ -509,6 +509,7 @@ class StockPirceProcessor:
         
         # 为每个股票取最后一天可用的收盘价
         last_close = {}
+        prev_close = {}
         symbol_history = {}
         for data in history_data:
             symbol = data['symbol']
@@ -521,6 +522,8 @@ class StockPirceProcessor:
                 # 按日期排序，取最后一个
                 data_list.sort(key=lambda x: x['eob'])
                 last_close[symbol] = data_list[-1]['close']
+                if len(data_list) >= 2:
+                    prev_close[symbol] = data_list[-2]['close']
         
         # 5. 计算转股溢价率、涨幅，并更新数据
         for kzz in kzz_list:
@@ -538,6 +541,9 @@ class StockPirceProcessor:
             
             # 计算可转债涨幅
             kzz_last_close = last_close.get(kzz_symbol, 0)
+            if kzz_price > 0 and kzz_last_close > 0 and abs(kzz_price - kzz_last_close) < 1e-6:
+                # 非交易日/收盘后 current() 返回的就是最新收盘价，改用前一交易日收盘价计算涨跌幅
+                kzz_last_close = prev_close.get(kzz_symbol, kzz_last_close)
             if kzz_last_close > 0 and kzz_price > 0:
                 kzz['bond_change'] = round((kzz_price - kzz_last_close) / kzz_last_close * 100, 2)
             else:
@@ -545,6 +551,9 @@ class StockPirceProcessor:
             
             # 计算正股涨幅
             stock_last_close = last_close.get(stock_symbol, 0)
+            if stock_price > 0 and stock_last_close > 0 and abs(stock_price - stock_last_close) < 1e-6:
+                # 非交易日/收盘后 current() 返回的就是最新收盘价，改用前一交易日收盘价计算涨跌幅
+                stock_last_close = prev_close.get(stock_symbol, stock_last_close)
             if stock_last_close > 0 and stock_price > 0:
                 kzz['stock_change'] = round((stock_price - stock_last_close) / stock_last_close * 100, 2)
             else:

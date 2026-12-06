@@ -1101,6 +1101,17 @@ def calculate_attention():
             if sym not in bull_first_price:
                 bull_first_price[sym] = data['close']
 
+    # 当年起点：取今年第一个交易日的收盘价（无数据时为None）
+    year_start = f'{datetime.datetime.now().year}-01-01'
+    year_datas = history(symbol=all_symbols, frequency='1d',
+                         start_time=year_start, end_time=today_str,
+                         fields='symbol, close, eob', adjust=ADJUST_PREV, df=False)
+    year_first_price = {}  # symbol -> close
+    for data in year_datas:
+        sym = data['symbol']
+        if sym not in year_first_price:
+            year_first_price[sym] = data['close']
+
     # 获取最近N个交易日的日期（原逻辑）
     end_date = today_str
     start_date = (datetime.datetime.now() - datetime.timedelta(days=150)).strftime('%Y-%m-%d')
@@ -1160,6 +1171,15 @@ def calculate_attention():
                 bull_start_price_r = None
                 bull_change = None
 
+            # 当年涨幅：最新收盘价相对今年首个交易日收盘价
+            year_start_price = year_first_price.get(symbol)
+            if year_start_price is not None:
+                year_start_price_r = round(year_start_price, 2)
+                year_change = round((latest_price - year_start_price) / year_start_price * 100, 2)
+            else:
+                year_start_price_r = None
+                year_change = None
+
             item = {
                 "code": code,
                 "name": base_dict.get(code, ''),
@@ -1177,6 +1197,8 @@ def calculate_attention():
                 "change_3d": change_3d,
                 "change_4d": change_4d,
                 "change_7d": change_7d,
+                "year_start_price": year_start_price_r,
+                "year_change": year_change,
             }
             group_result.append(item)
 
@@ -1232,6 +1254,10 @@ def calculate_attention_profit():
                 for n in (2, 3, 4, 7):
                     base = item.get(f'close_prev_{n}')
                     item[f'change_{n}d'] = round((cur_price - base) / base * 100, 2) if base else None
+                # 当年涨幅：当前价相对今年首个交易日收盘价
+                year_base = item.get('year_start_price')
+                if year_base:
+                    item['year_change'] = round((cur_price - year_base) / year_base * 100, 2)
             else:
                 item['current_price'] = None
                 item['today_change'] = None

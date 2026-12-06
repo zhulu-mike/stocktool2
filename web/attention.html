@@ -61,6 +61,10 @@
             font-weight: bold;
             cursor: pointer;
             user-select: none;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            box-shadow: inset 0 -1px 0 #ddd;
         }
         th.sort-asc::after { content: " ↑"; }
         th.sort-desc::after { content: " ↓"; }
@@ -111,6 +115,7 @@
                 <th data-sort="change_3d">近3日涨幅</th>
                 <th data-sort="change_4d">近4日涨幅</th>
                 <th data-sort="change_7d">近7日涨幅</th>
+                <th data-sort="year_change">当年涨幅</th>
             </tr>
         </thead>
         <tbody id="stock-body"></tbody>
@@ -166,6 +171,8 @@
                 const change3dClass = change3d != null ? (change3d >= 0 ? 'up' : 'down') : '';
                 const change4dClass = change4d != null ? (change4d >= 0 ? 'up' : 'down') : '';
                 const change7dClass = change7d != null ? (change7d >= 0 ? 'up' : 'down') : '';
+                const yearChange = stock.year_change;
+                const yearClass = yearChange != null ? (yearChange >= 0 ? 'up' : 'down') : '';
                 tr.innerHTML = `
                     <td>${i + 1}</td>
                     <td>${stock.code}</td>
@@ -181,6 +188,7 @@
                     <td class="${change3dClass}">${change3d != null ? change3d + '%' : '-'}</td>
                     <td class="${change4dClass}">${change4d != null ? change4d + '%' : '-'}</td>
                     <td class="${change7dClass}">${change7d != null ? change7d + '%' : '-'}</td>
+                    <td class="${yearClass}">${yearChange != null ? yearChange + '%' : '-'}</td>
                 `;
                 tbody.appendChild(tr);
             });

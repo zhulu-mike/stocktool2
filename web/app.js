@@ -44,6 +44,31 @@ let refreshInterval = null;
 let visibleColumns = [...COLUMN_FILTER_KEYS];
 let currentDataSource = 'all';
 let selectedRowIndex = null; // 选中行的索引
+let lastDataModified = null;
+
+function withCacheBust(url) {
+  return url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+}
+
+function fetchFresh(url) {
+  return fetch(withCacheBust(url), { cache: 'no-store' }).then(response => {
+    if (url.includes('all.json')) {
+      lastDataModified = response.headers.get('Last-Modified');
+    }
+    return response;
+  });
+}
+
+function showRefreshStatus() {
+  const statusEl = document.getElementById('refresh-status');
+  if (lastDataModified) {
+    const modified = new Date(lastDataModified);
+    statusEl.textContent = '数据更新时间: ' +
+      (isNaN(modified.getTime()) ? lastDataModified : modified.toLocaleString());
+  } else {
+    statusEl.textContent = '更新时间: ' + new Date().toLocaleString();
+  }
+}
 
 function calculateForceRedeemSpace(row) {
   const forceRedeemPrice = row.force_redeem_price != null ? Number(row.force_redeem_price) : null;
@@ -279,7 +304,7 @@ function loadData() {
   document.getElementById('record-count').textContent = '加载中...';
 
   if (currentDataSource === 'all') {
-    fetch('../kzz/all.json')
+    fetchFresh('../kzz/all.json')
       .then(response => {
         console.log('all.json response status:', response.status);
         return response.json();
@@ -288,14 +313,14 @@ function loadData() {
         console.log('all.json data length:', jsonData.length);
         data = jsonData.filter(row => row.bond_price != null);
         applyFilters();
-        document.getElementById('refresh-status').textContent = '更新时间: ' + new Date().toLocaleString();
+        showRefreshStatus();
       })
       .catch(error => {
         console.error('加载数据失败:', error);
         document.getElementById('record-count').textContent = '加载失败，请刷新重试';
       });
   } else if (currentDataSource === 'small') {
-    fetch('../kzz/all.json')
+    fetchFresh('../kzz/all.json')
       .then(response => {
         console.log('all.json response status:', response.status);
         return response.json();
@@ -308,14 +333,14 @@ function loadData() {
         });
         console.log('filtered small data length:', data.length);
         applyFilters();
-        document.getElementById('refresh-status').textContent = '更新时间: ' + new Date().toLocaleString();
+        showRefreshStatus();
       })
       .catch(error => {
         console.error('加载数据失败:', error);
         document.getElementById('record-count').textContent = '加载失败，请刷新重试';
       });
   } else if (currentDataSource === 'low_premium') {
-    fetch('../kzz/all.json')
+    fetchFresh('../kzz/all.json')
       .then(response => {
         console.log('all.json response status:', response.status);
         return response.json();
@@ -329,14 +354,14 @@ function loadData() {
         });
         console.log('filtered low_premium data length:', data.length);
         applyFilters();
-        document.getElementById('refresh-status').textContent = '更新时间: ' + new Date().toLocaleString();
+        showRefreshStatus();
       })
       .catch(error => {
         console.error('加载数据失败:', error);
         document.getElementById('record-count').textContent = '加载失败，请刷新重试';
       });
   } else if (currentDataSource === 'three_low') {
-    fetch('../kzz/all.json')
+    fetchFresh('../kzz/all.json')
       .then(response => {
         console.log('all.json response status:', response.status);
         return response.json();
@@ -353,7 +378,7 @@ function loadData() {
         });
         console.log('filtered three_low data length:', data.length);
         applyFilters();
-        document.getElementById('refresh-status').textContent = '更新时间: ' + new Date().toLocaleString();
+        showRefreshStatus();
       })
       .catch(error => {
         console.error('加载数据失败:', error);
@@ -361,8 +386,8 @@ function loadData() {
       });
   } else {
     Promise.all([
-      fetch('../kzz/all.json').then(r => r.json()),
-      fetch('../kzz/self.json').then(r => r.json())
+      fetchFresh('../kzz/all.json').then(r => r.json()),
+      fetchFresh('../kzz/self.json').then(r => r.json())
     ])
       .then(([allData, selfCodes]) => {
         console.log('all.json data length:', allData.length);
@@ -378,7 +403,7 @@ function loadData() {
         });
 
         applyFilters();
-        document.getElementById('refresh-status').textContent = '更新时间: ' + new Date().toLocaleString();
+        showRefreshStatus();
       })
       .catch(error => {
         console.error('加载数据失败:', error);

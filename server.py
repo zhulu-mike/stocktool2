@@ -678,6 +678,15 @@ def is_retryable_exception(exc):
 
 
 class RealtimeProxyHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # 静态资源禁用浏览器缓存，避免 all.json 等数据文件读到旧内容
+        path = self.path.split("?", 1)[0].lower()
+        if path.endswith((".json", ".html", ".htm", ".js", ".css", "/")):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "Thu, 01 Jan 1970 00:00:00 GMT")
+        super().end_headers()
+
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == "/realtime-proxy":

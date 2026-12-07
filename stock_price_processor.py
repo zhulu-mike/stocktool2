@@ -576,6 +576,10 @@ class StockPirceProcessor:
                 kzz['premium_rate'] = round(premium_rate, 2)
             else:
                 kzz['premium_rate'] = None
+
+            # 现金负债比（来自本地最新资产负债表）
+            stock_code = stock_symbol.split('.')[-1] if stock_symbol else str(kzz.get('stock_id') or '')
+            kzz['cash_debt_ratio'] = get_cash_debt_ratio(stock_code)
         
         # 6. 重新写回all.json
         with open('kzz/all.json', 'w', encoding='utf-8') as f:
@@ -727,3 +731,40 @@ class StockPirceProcessor:
                 
             except Exception as e:
                 print(f"下载股票 {stock_code} 数据失败: {e}")
+
+
+def get_cash_debt_ratio(stock_code):
+    """从本地最新资产负债表计算现金负债比(保留1位小数)
+    公式: (货币资金+交易性金融资产+其他流动资产) /
+          (短期借款+应交税费+其他应付款合计+一年内到期的非流动负债+长期借款+应付债券)
+    本地无数据或分母为0时返回None
+    """
+    if not stock_code:
+        return None
+    stock_code = str(stock_code).zfill(6)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stocks', 'finance', 'zzfzb',
+                        stock_code[:2], stock_code + '.json')
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            records = json.load(f)
+    except Exception:
+        return None
+    if not records:
+        return None
+    # 取报告期最新的一条
+    latest = max(records, key=lambda r: (str(r.get('rpt_date') or ''), int(r.get('rpt_type') or 0)))
+
+    def num(key):
+        val = latest.get(key)
+        if isinstance(val, (int, float)) and val == val:
+            return float(val)
+        return 0.0
+
+    numerator = num('mny_cptl') + num('trd_fin_ast') + num('oth_cur_ast')
+    denominator = (num('sht_ln') + num('tax_pay') + num('ttl_oth_pay')
+                   + num('ncur_liab_one_y') + num('lt_ln') + num('bnd_pay'))
+    if denominator == 0:
+        return None
+    return round(numerator / denominator, 1)

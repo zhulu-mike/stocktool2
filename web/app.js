@@ -28,13 +28,15 @@ const TABLE_HEAD = {
   force_redeem_status: '强赎状态',
   last_trade_date: '最后交易日',
   last_convert_date: '最后转股日',
+  cash_debt_ratio: '现金负债比',
 };
 
 const COLUMN_FILTER_KEYS = [
   'bond_id', 'bond_name', 'stock_id', 'stock_name',
   'bond_price', 'bond_change', 'stock_price', 'stock_change',
   'premium_rate', 'force_redeem_days', 'force_redeem_space', 'convert_price', 'force_redeem_price',
-  'left_market_value', 'year_left', 'maturity_price', 'force_redeem_status'
+  'left_market_value', 'year_left', 'maturity_price', 'force_redeem_status',
+  'cash_debt_ratio'
 ];
 
 let data = [];
@@ -121,6 +123,14 @@ function formatDisplayValue(key, value, row) {
     const num = parseFloat(value);
     if (!isNaN(num)) {
       return num.toFixed(3);
+    }
+    return value;
+  }
+
+  if (key === 'cash_debt_ratio') {
+    const num = parseFloat(value);
+    if (!isNaN(num)) {
+      return num.toFixed(1);
     }
     return value;
   }

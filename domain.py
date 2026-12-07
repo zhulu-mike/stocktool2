@@ -659,7 +659,7 @@ def doinit(context):
         p = FetchStockBaseInfo()
         p.process_all_stocks(force_update=False)
     elif flag==22222:
-        download_all_stock_balance(rpt_type=12,start_date="2010-01-01",end_date="2026-06-30")
+        download_all_stock_balance(start_date="2010-01-01", end_date=datetime.date.today().strftime("%Y-%m-%d"))
     elif flag==888:
         fetch_dfcf_rzrq()
     elif flag==889:
@@ -754,6 +754,18 @@ def ontimer_3(context):
             print(f"[{now}] 已写入日期 {today_str} 到 {daily_lock_file}")
         else:
             print(f"[{now}] 今日公告已更新过，跳过")
+        # 20点后增量下载财报数据（资产负债表），每日一次
+        balance_date = lock_data.get('balance', '')
+        if not balance_date or balance_date < today_str:
+            print(f"[{now}] 超过20:00，执行 download_all_stock_balance()...")
+            download_all_stock_balance(start_date="2010-01-01",
+                                       end_date=datetime.date.today().strftime("%Y-%m-%d"))
+            lock_data['balance'] = today_str
+            with open(daily_lock_file, 'w', encoding='utf-8') as f:
+                json.dump(lock_data, f)
+            print(f"[{now}] 已写入日期 {today_str} 到 {daily_lock_file}")
+        else:
+            print(f"[{now}] 今日财报已下载过，跳过")
         return
     if now >= datetime.time(9, 15) and now < datetime.time(15, 10):
         processor = context.stock_price_processor
@@ -1407,7 +1419,7 @@ def etfFill():
     # 写入表头
     headers = ['债券名称','债券代码', '股票代码', '股票名称', '转股价', '强赎价', '到期价', '下修价', 
             '转股溢价率', '剩余年限', '强赎状态', '最后交易日', '最后转股日', '剩余规模(亿)', '到期日',
-            '转债最新价', '转债涨跌幅', '正股最新价', '正股涨跌幅']
+            '转债最新价', '转债涨跌幅', '正股最新价', '正股涨跌幅', '现金负债比']
     sheet.append(headers)
     
     # 辅助函数：处理价格和涨跌幅的格式化
@@ -1448,6 +1460,8 @@ def etfFill():
             format_value(bond.get('bond_change'), 1),
             format_value(bond.get('stock_price'), 1),
             format_value(bond.get('stock_change'), 1),
+            bond.get('cash_debt_ratio', '') if bond.get('cash_debt_ratio') is not None
+            else stock_price_processor.get_cash_debt_ratio(bond.get('stock_id')) or '',
         ]
         sheet.append(row_data)
     print(f"可转债数据已写入 Excel，共 {len(bonds)} 条记录")
@@ -2331,7 +2345,8 @@ def download_all_stock_balance(start_date=None, end_date=None, rpt_type=None,
     """从掘金接口下载所有A股资产负债表,增量更新到 stocks/finance/zzfzb/{code[:2]}/{code}.json
     start_date/end_date: 报告日期范围,None表示全部
     rpt_type: 报表类型,None表示不限(1-一季报 6-中报 9-三季报 12-年报)
-    增量标准: 本地已存在某(rpt_date, rpt_type)则不再更新
+    增量标准: 每只股票从本地已有最新报告期的次日开始下载(不限报表类型),
+              本地已存在某(rpt_date, rpt_type)则不再更新
     """
     finance_dir = root_dir + "finance/zzfzb/"
     processor = stock_price_processor.StockPirceProcessor()
@@ -2351,7 +2366,23 @@ def download_all_stock_balance(start_date=None, end_date=None, rpt_type=None,
         existing_keys = set()
         for rec in local_records:
             existing_keys.add((rec["rpt_date"], rec["rpt_type"]))
-        # 字段按20个/次上限分块,逐块调用时序接口,按(rpt_date, rpt_type)合并各块字段
+        # 增量起点: 本地最新报告期的次一日;本地无数据时用传入的start_date
+        local_latest = max((rec["rpt_date"] for rec in local_records), default=None)
+        if local_latest:
+            latest_dt = datetime.datetime.strptime(local_latest, "%Y-%m-%d").date()
+            # 下一报告期截止日: Q1=0331, Q2=0630, Q3=0930, Q4=1231
+            quarter_ends = [datetime.date(latest_dt.year, 3, 31), datetime.date(latest_dt.year, 6, 30),
+                            datetime.date(latest_dt.year, 9, 30), datetime.date(latest_dt.year, 12, 31)]
+            next_end = next((q for q in quarter_ends if q > latest_dt), None)
+            if next_end is None:
+                next_end = datetime.date(latest_dt.year + 1, 3, 31)
+            # 尚未到下一报告期截止日,不会产生新报告期,跳过
+            if datetime.date.today() < next_end:
+                continue
+            stock_start = (latest_dt + datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+        else:
+            stock_start = start_date
+        # 字段按20个/次上限分块,逐块调用时序接口,按(rpt_date, rpt_type)这是API接口限制死的，一次只能20个
         field_chunks = [balance_fields[i:i + 20] for i in range(0, len(balance_fields), 20)]
         merged = {}
         ok = True
@@ -2359,7 +2390,7 @@ def download_all_stock_balance(start_date=None, end_date=None, rpt_type=None,
             try:
                 ret = stk_get_fundamentals_balance(
                     symbol, ",".join(chunk), rpt_type=rpt_type, data_type=202,
-                    start_date=start_date, end_date=end_date, df=False)
+                    start_date=stock_start, end_date=end_date, df=False)
             except Exception as e:
                 ok = False
                 print("下载失败:", code, e)
@@ -2389,6 +2420,8 @@ def download_all_stock_balance(start_date=None, end_date=None, rpt_type=None,
         # 只追加本地不存在的记录
         new_records = [merged[k] for k in merged if k not in existing_keys]
         if not new_records:
+            if (idx + 1) % 100 == 0:
+              print("已处理:", idx + 1, "/", total, "新增:", len(new_records))
             continue
         local_records.extend(new_records)
         os.makedirs(os.path.join(finance_dir, code[:2]), exist_ok=True)

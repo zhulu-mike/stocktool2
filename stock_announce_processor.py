@@ -72,6 +72,10 @@ class StockAnnounceProcessor:
         self.have_change_main_folder = []
         self.root_dir = root_dir
         self.announce_dir = announce_dir
+        # {股票代码: 最后一次尝试更新公告的日期}
+        self.announce_update_date = {}
+        self.announce_update_dirty = 0
+        self.announce_update_loaded = False
 
     def searchOther(self, start, end):
         """
@@ -311,8 +315,51 @@ class StockAnnounceProcessor:
             code = all_a_stocks[i]
             print("process ", i, " code=", code)
             self.getStockAnnounceInfo(code,f)
-            
+        if self.announce_update_dirty > 0:
+            self.save_announce_update_dates()
+
+    def announce_update_file(self):
+        return self.root_dir + "announce_update_date.json"
+
+    def load_announce_update_dates(self):
+        """
+        加载每只股票最后一次尝试更新公告的日期。
+        """
+        if self.announce_update_loaded:
+            return
+        self.announce_update_loaded = True
+        f = self.announce_update_file()
+        if not os.path.exists(f):
+            return
+        try:
+            with open(f, "r", encoding="utf-8") as file:
+                data = json.load(file)
+            if isinstance(data, dict):
+                self.announce_update_date = data
+        except Exception as e:
+            print(f"读取 {f} 时出错: {e}")
+
+    def save_announce_update_dates(self):
+        f = self.announce_update_file()
+        with open(f, "w", encoding="utf-8") as file:
+            json.dump(self.announce_update_date, file, indent=4, ensure_ascii=False)
+        self.announce_update_dirty = 0
+
+    def record_announce_update(self, code):
+        """
+        记录某只股票当天已尝试过更新公告，每处理100只股票写回磁盘一次。
+        """
+        self.announce_update_date[code] = datetime.now().strftime("%Y-%m-%d")
+        self.announce_update_dirty = self.announce_update_dirty + 1
+        if self.announce_update_dirty >= 100:
+            self.save_announce_update_dates()
+
     def getStockAnnounceInfo(self, code, f=False):
+        if f:
+            self.load_announce_update_dates()
+            if self.announce_update_date.get(code) == datetime.now().strftime("%Y-%m-%d"):
+                print("  skip, today already updated, code=", code)
+                return
         stock_announce = self.all_stocks_announce.get(code, [])
         stock_announce_len = len(stock_announce)
         if stock_announce_len == 0:
@@ -358,6 +405,7 @@ class StockAnnounceProcessor:
             f = self.root_dir + self.announce_dir + code + ".json"
             with open(f, 'w', encoding='utf-8') as file:
                 json.dump(stock_announce, file, indent=4, ensure_ascii=False)
+        self.record_announce_update(code)
 
     def get_message(self, code, webhook_url, headers=None):
         response = requests.get(webhook_url, headers=headers)

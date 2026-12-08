@@ -1073,6 +1073,15 @@ def calculate_attention():
         if not base_dict.get(code):
             base_dict[code] = name
 
+    # 可转债名称从kzz/all.json补充
+    if os.path.exists('kzz/all.json'):
+        with open('kzz/all.json', 'r', encoding='utf-8') as f:
+            kzz_data = json.load(f)
+        for bond in kzz_data:
+            bond_code = str(bond.get('bond_id') or '')
+            if bond_code and not base_dict.get(bond_code):
+                base_dict[bond_code] = bond.get('bond_name', '')
+
     processor = stock_price_processor.StockPirceProcessor()
 
     # 只做一次遍历：按分组去重，同时建立（去重后）code -> symbol 的全局映射
@@ -1192,11 +1201,17 @@ def calculate_attention():
                 year_start_price_r = None
                 year_change = None
 
+            # 先用当日收盘数据填充当前价与今日涨幅，隔日由calculate_attention_profit刷新
+            current_price = round(latest_price, 2)
+            today_change = round((latest_price - close_prev_1) / close_prev_1 * 100, 2) if close_prev_1 else None
+
             item = {
                 "code": code,
                 "name": base_dict.get(code, ''),
                 "min_price": round(min_price, 2),
                 "latest_price": round(latest_price, 2),
+                "current_price": current_price,
+                "today_change": today_change,
                 "min_change": min_change,
                 "bull_start_price": bull_start_price_r,
                 "bull_change": bull_change,
@@ -1271,9 +1286,8 @@ def calculate_attention_profit():
                 if year_base:
                     item['year_change'] = round((cur_price - year_base) / year_base * 100, 2)
             else:
-                item['current_price'] = None
-                item['today_change'] = None
-                item['min_change'] = None
+                # 取不到实时价格时保留calculate_attention预填的当日数据
+                pass
     
     # 保存回文件
     with open('stocks/attention_detail.json', 'w', encoding='utf-8') as f:

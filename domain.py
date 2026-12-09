@@ -2337,6 +2337,7 @@ def load_stock_A_base():
 def download_all_a_stock_kline(stock_list=all_a_stocks):
     processor = stock_price_processor.StockPirceProcessor()
     processor.download_stock_kline_data(stock_list, start_date="2014-01-02")    
+    processor.download_st_history(stock_list)
     
 
 

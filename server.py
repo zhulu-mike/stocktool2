@@ -709,6 +709,8 @@ class RealtimeProxyHandler(SimpleHTTPRequestHandler):
             self.handle_finance_query(parsed.query)
         elif parsed.path == "/finance-schemes":
             self.handle_get_finance_schemes()
+        elif parsed.path == "/wpg-backtest":
+            self.handle_wpg_backtest(parsed.query)
         else:
             super().do_GET()
     
@@ -1163,6 +1165,34 @@ class RealtimeProxyHandler(SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))
+
+    def handle_wpg_backtest(self, query_string):
+        """微盘股多策略回测：参数 start_date/end_date/tp/surge/n"""
+        params = parse_qs(query_string)
+        start_date = params.get("start_date", [None])[0]
+        end_date = params.get("end_date", [None])[0]
+        try:
+            if not start_date or not end_date:
+                raise ValueError("缺少开始日期或结束日期")
+            n = int(params.get("n", ["50"])[0])
+            tp = float(params.get("tp", ["5"])[0])
+            surge = float(params.get("surge", ["3"])[0])
+            rb_days = int(params.get("rb_days", ["1"])[0])
+            import wpg_backtest
+            result = wpg_backtest.run_backtest(start_date, end_date, tp, surge, n, rb_days)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(json.dumps(result, ensure_ascii=False).encode("utf-8"))
+        except Exception as exc:
+            print(f"微盘股回测失败: {exc}", flush=True)
+            traceback.print_exc()
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8"))
 
     def log_message(self, format, *args):
         return

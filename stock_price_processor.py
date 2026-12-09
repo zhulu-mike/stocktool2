@@ -732,6 +732,91 @@ class StockPirceProcessor:
             except Exception as e:
                 print(f"下载股票 {stock_code} 数据失败: {e}")
 
+    def download_st_history(self, stock_list=None, start_date=None, end_date=None):
+        """增量更新历史 ST 标记（掘金 get_symbols 的逐日 is_st 字段）
+
+        按交易日拉取全市场 ST 名单，写入 stocks/st_history.json。
+        每个交易日每个交易所调用 1 次，日常增量只需 1~3 次调用。
+        stock_list 仅为调用参数兼容，实际按日期同步全市场。
+        """
+        if end_date is None:
+            end_date = datetime.now().strftime('%Y-%m-%d')
+        cache_file = os.path.join('stocks', 'st_history.json')
+        cache = {}
+        if os.path.exists(cache_file):
+            try:
+                with open(cache_file, 'r', encoding='utf-8') as f:
+                    cache = json.load(f)
+            except Exception as e:
+                print(f"读取 ST 缓存失败: {e}")
+
+        meta = cache.get('_meta') or {}
+        if meta.get('end'):
+            sync_start = (datetime.strptime(meta['end'], '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        else:
+            # 首次建立全局覆盖：从已有最新覆盖日开始，避免漏掉当天
+            ends = [v.get('end', '') for k, v in cache.items()
+                    if k != '_meta' and isinstance(v, dict) and v.get('end')]
+            sync_start = max(ends) if ends else (start_date or '2015-01-01')
+
+        if sync_start > end_date:
+            print("ST 数据已是最新")
+            return
+
+        print(f"开始更新 ST 数据: {sync_start} ~ {end_date}")
+        exchanges = ['SHSE', 'SZSE', 'BJSE']
+        cur = datetime.strptime(sync_start, '%Y-%m-%d')
+        end_dt = datetime.strptime(end_date, '%Y-%m-%d')
+        updated_days = 0
+        first_ok = last_ok = None
+        while cur <= end_dt:
+            if cur.weekday() >= 5:
+                cur += timedelta(days=1)
+                continue
+            day = cur.strftime('%Y-%m-%d')
+            day_st = set()
+            has_data = False
+            for ex in exchanges:
+                try:
+                    records = get_symbols(1010, 0, exchanges=[ex], skip_suspended=False,
+                                          skip_st=False, trade_date=day)
+                except Exception as e:
+                    if ex != 'BJSE':
+                        print(f"获取 {day} {ex} ST 数据失败: {e}")
+                    continue
+                if records:
+                    has_data = True
+                for r in records:
+                    if r.get('is_st'):
+                        day_st.add(r['symbol'])
+            if has_data:
+                for sym in day_st:
+                    ent = cache.get(sym) or {'start': day, 'end': day, 'st': []}
+                    ent['start'] = min(ent.get('start', day), day)
+                    ent['end'] = max(ent.get('end', day), day)
+                    if day not in ent['st']:
+                        ent['st'].append(day)
+                    cache[sym] = ent
+                updated_days += 1
+                if first_ok is None:
+                    first_ok = day
+                last_ok = day
+            cur += timedelta(days=1)
+
+        if last_ok is None:
+            print("ST 数据更新跳过: 区间内无交易日数据")
+            return
+        meta['start'] = min(meta.get('start', first_ok), first_ok)
+        meta['end'] = last_ok
+        cache['_meta'] = meta
+        try:
+            with open(cache_file, 'w', encoding='utf-8') as f:
+                json.dump(cache, f, ensure_ascii=False)
+        except Exception as e:
+            print(f"保存 ST 缓存失败: {e}")
+            return
+        print(f"ST 数据更新完成: {updated_days} 个交易日，缓存 {len(cache) - 1} 只")
+
 
 def get_cash_debt_ratio(stock_code):
     """从本地最新资产负债表计算现金负债比(保留1位小数)

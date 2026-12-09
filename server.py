@@ -1200,11 +1200,13 @@ class RealtimeProxyHandler(SimpleHTTPRequestHandler):
             if not start_date or not end_date:
                 raise ValueError("缺少开始日期或结束日期")
             n = int(params.get("n", ["50"])[0])
+            rank_start = int(params.get("rank_start", ["1"])[0])
+            rank_end = int(params.get("rank_end", [str(rank_start + n - 1)])[0])
             tp = float(params.get("tp", ["5"])[0])
             surge = float(params.get("surge", ["3"])[0])
             rb_days = int(params.get("rb_days", ["1"])[0])
             import wpg_backtest
-            result = wpg_backtest.run_backtest(start_date, end_date, tp, surge, n, rb_days)
+            result = wpg_backtest.run_backtest(start_date, end_date, tp, surge, n, rb_days, rank_start, rank_end)
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -1247,6 +1249,8 @@ class RealtimeProxyHandler(SimpleHTTPRequestHandler):
                 "start_date": payload.get("start_date"),
                 "end_date": payload.get("end_date"),
                 "n": payload.get("n"),
+                "rank_start": payload.get("rank_start"),
+                "rank_end": payload.get("rank_end"),
                 "tp_pct": payload.get("tp_pct"),
                 "surge_pct": payload.get("surge_pct"),
                 "rebalance_days": payload.get("rebalance_days"),

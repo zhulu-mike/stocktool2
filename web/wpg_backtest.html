@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="./canzhai-trend/_shared/js/echarts.min.js"></script>
   <style>
-    .result-table table { min-width: 980px; }
+    .result-table table { min-width: 1080px; }
     .strategy-name {
       cursor: help;
       border-bottom: 1px dashed #9aa4b2;
@@ -90,8 +90,11 @@
       <label for="surge">当日超涨阈值(%)：</label>
       <input id="surge" type="number" value="3" min="0.5" max="50" step="0.5" />
 
-      <label for="stock-n">股票只数：</label>
-      <input id="stock-n" type="number" value="50" min="1" max="500" step="1" />
+      <label for="rank-start" title="按市值升序排名，从第几名开始选">选池名次（起）：</label>
+      <input id="rank-start" type="number" value="1" min="1" max="1000" step="1" title="按市值升序排名，从第几名开始选" />
+
+      <label for="rank-end" title="如 1-50 等价于原来的股票只数 50">选池名次（止）：</label>
+      <input id="rank-end" type="number" value="50" min="1" max="1000" step="1" title="如 1-50 等价于原来的股票只数 50" />
 
       <label for="rb-days" title="适用策略2和策略1-1，1表示每日调仓">调仓天数（策略2、1-1）：</label>
       <input id="rb-days" type="number" value="1" min="1" max="250" step="1" title="适用策略2和策略1-1，1表示每日调仓" />
@@ -121,10 +124,11 @@
             <th>平均资金利用率</th>
             <th>日均持仓数量</th>
             <th>日均换手率</th>
+            <th title="策略6：止盈当日接回率；策略5/7：超涨卖出次数">止盈接回率/超涨次数</th>
           </tr>
         </thead>
         <tbody id="result-body">
-          <tr><td colspan="9" class="empty">暂无结果</td></tr>
+          <tr><td colspan="10" class="empty">暂无结果</td></tr>
         </tbody>
       </table>
     </div>
@@ -139,12 +143,13 @@
       <p>历史 ST 识别：使用掘金 get_history_symbol 的逐日 is_st 标记（覆盖主板 5% 与创业板/科创板 20% 的 ST），从 2015 年起一次性拉取并缓存到 stocks/st_history.json。每日从股票池中剔除 ST；持仓中某日转为 ST 的，当日收盘卖出，卖出资金买入当日池内未持有、收盘涨幅最低的一只。首次回测需联网拉取（约数分钟），之后直接读缓存。</p>
       <p>年化收益 = (期末资金 / 期初资金)^(365 / 自然日天数) - 1，区间不足一年时数值会被放大，仅用于横向对比。</p>
       <p>平均资金利用率 = 回测期内每个交易日“持仓市值 / 总资产”的平均值，反映资金闲置程度（策略4 止盈后未回补的资金会降低利用率）。</p>
+      <p>“止盈接回率/超涨次数”列：策略6 显示止盈当日接回率（当日止盈卖出后按收盘价成功买回的次数 ÷ 当日止盈卖出总次数）；策略5/7 显示超涨卖出次数（触发“收盘涨幅 ≥ 持仓平均收盘涨幅 + 超涨阈值”的卖出次数，不含掉出市值前（止+200）名的卖出）；其余策略显示“-”。</p>
       <p>日均持仓数量 = 回测期内每个交易日收盘后持仓只数的平均值；日均换手率 = 每日“（买入金额 + 卖出金额）/ 2 ÷ 当日总资产”的平均值（不含初始建仓）。</p>
       <p>分年度收益：点击策略行展开，按自然年统计，每年收益 = 该年最后一个交易日权益 / 上一年最后一个交易日权益 - 1；首年以初始资金为基准（从开始日到年末），末年截至结束日。</p>
-      <p>股票池口径：每个交易日剔除 ST、9/2 开头代码、股价低于 1.3 元以及上市不足 120 个交易日的新股后，按总市值从小到大取前 N 只（与 calculate_wpg 一致）。</p>
+      <p>股票池口径：每个交易日剔除 ST、9/2 开头代码、股价低于 1.3 元以及上市不足 120 个交易日的新股后，按总市值升序排名，取第 M~N 名（例如名次 1~50 等价于原来的股票只数 50）；策略说明中的 N 指所选区间内的股票数量。</p>
       <p>买入限制：所有买入操作（建仓、换仓、回补、加仓）中，若目标股票当日收盘涨停则不成交（主板 10%、创业板/科创板 20%、北交所 30%，按板块与日期判定），资金留待后续交易日再买。</p>
       <p>成交价：调仓/买卖均按当日收盘价；策略4 止盈按“前收 × (1+止盈涨幅)”成交，当日收盘低于止盈价 2% 以上按收盘价回补，否则卖出资金平均加仓当日持仓中收盘涨幅最低的 5 只；买入卖出均计万1佣金 + 万1滑点（单边 0.02%）。</p>
-      <p>策略4/策略5/策略6 使用每日股票池（当日市值最低 N 只）作为买入/换入候选；策略5、策略6 卖出后按“买入数量 = 卖出数量”建仓以维持持仓 N 只；策略4 未回补的资金加仓当前持仓中涨幅最低的 5 只；策略7 与策略5 相同，仅买入改为池中未持有的市值最小的等量股票。</p>
+      <p>策略4/策略5/策略6 使用每日股票池（当日市值最低 N 只）作为买入/换入候选；策略5、策略6 卖出后按“买入数量 = 卖出数量”建仓以维持持仓 N 只；策略4 未回补的资金加仓当前持仓中涨幅最低的 5 只；策略7 与策略5 相同，仅买入改为池中未持有的市值最小的等量股票；策略6-1 与策略6 相同，但止盈改用收盘涨幅判断，且止盈后不接回、直接换入池内未持有、涨幅最低的等量股票。</p>
     </div>
   </div>
 
@@ -154,7 +159,8 @@
     const endInput = document.getElementById('end-date');
     const tpInput = document.getElementById('tp');
     const surgeInput = document.getElementById('surge');
-    const nInput = document.getElementById('stock-n');
+    const rankStartInput = document.getElementById('rank-start');
+    const rankEndInput = document.getElementById('rank-end');
     const rbDaysInput = document.getElementById('rb-days');
     const runButton = document.getElementById('run-button');
     const loadingMask = document.getElementById('loading-mask');
@@ -166,7 +172,7 @@
     let lastResult = null;
 
     const chart = echarts.init(document.getElementById('return-chart'));
-    const COLORS = ['#2f6ce5', '#e83123', '#00a000', '#f59e0b', '#8b5cf6', '#0891b2', '#db2777', '#475569'];
+    const COLORS = ['#2f6ce5', '#e83123', '#00a000', '#f59e0b', '#8b5cf6', '#0891b2', '#db2777', '#475569', '#65a30d'];
 
     const STRATEGY_TIPS = {
       s1: '策略1 持有不动：\n开始日按市值最低 N 只等权买入，之后不再调仓，一直持有到结束日。',
@@ -176,6 +182,7 @@
       s4: '策略4 当日止盈：\n每日使用当日市值最低 N 只作为股票池；盘中最高价较前收涨幅达到止盈阈值，收盘后按止盈价卖出；\n若当日收盘价低于止盈价 2% 以上，用卖出资金按收盘价买回该股；\n未买回的资金，平均加仓到当前持仓中收盘涨幅最低的 5 只。',
       s5: '策略5 当日超涨：\n每日使用当日市值最低 N 只作为股票池；当日收盘涨幅超过“当前持仓平均收盘涨幅 + 超涨阈值”时按收盘价卖出；\n持仓若已掉出市值前 N+200 名，也在收盘后卖出；\n卖出所得资金等权买入当日池内收盘涨幅最低的与卖出数量相同的股票，维持持仓 N 只。',
       s6: '策略6 止盈换池：\n与策略4相同的止盈与当日回补规则；\n区别是未回补的资金，平权买入当日池中“未持有、收盘涨幅最低的与卖出数量相同的股票”，维持持仓 N 只。',
+      s6b: '策略6-1 收盘止盈换池：\n与策略6相同的每日池和换池规则；\n区别是止盈改用收盘价判断（收盘涨幅达到止盈阈值即按收盘价卖出），\n且止盈后不再当日接回，卖出资金直接买入当日池中“未持有、收盘涨幅最低的与卖出数量相同的股票”。',
       s7: '策略7 超涨换小市值：\n与策略5相同的卖出规则（超涨卖出 + 掉出市值前 N+200 名卖出）；\n区别是买入改为当日池中“未持有、市值最小的与卖出数量相同的股票”，维持持仓 N 只。'
     };
 
@@ -219,6 +226,12 @@
         const tr = document.createElement('tr');
         tr.className = 'strategy-row';
         const retCls = item.return_pct >= 0 ? 'up' : 'down';
+        let extraCell = '-';
+        if (item.tp_rebuy_pct != null) {
+          extraCell = `<span title="${item.tp_rebuys} / ${item.tp_sells} 次">${item.tp_rebuy_pct.toFixed(2)}%</span>`;
+        } else if (item.surge_sells != null) {
+          extraCell = item.surge_sells + ' 次';
+        }
         tr.innerHTML = `
           <td class="strategy-name" title="${(STRATEGY_TIPS[item.key] || '').replace(/"/g, '&quot;')}"><span class="expand-icon">▸</span>${item.name}</td>
           <td>${fmtWan(item.initial)}</td>
@@ -229,6 +242,7 @@
           <td>${item.avg_utilization_pct.toFixed(2)}%</td>
           <td>${item.avg_holdings.toFixed(1)}</td>
           <td>${item.avg_turnover_pct.toFixed(2)}%</td>
+          <td>${extraCell}</td>
         `;
         tr.addEventListener('click', () => toggleYearRow(tr, item));
         resultBody.appendChild(tr);
@@ -288,7 +302,9 @@
         end_date: endInput.value,
         tp: tpInput.value,
         surge: surgeInput.value,
-        n: nInput.value,
+        n: rankEndInput.value,
+        rank_start: rankStartInput.value,
+        rank_end: rankEndInput.value,
         rb_days: rbDaysInput.value
       });
 
@@ -303,7 +319,7 @@
         lastResult = data;
         saveButton.disabled = false;
         saveStatus.textContent = '';
-        statusText.textContent = `回测完成：${data.start_date} ~ ${data.end_date}，共 ${data.trading_days} 个交易日，股票只数 ${data.n}，策略2/1-1 每 ${data.rebalance_days} 个交易日调仓，本次回测耗时 ${(data.elapsed_ms / 1000).toFixed(2)} 秒`;
+        statusText.textContent = `回测完成：${data.start_date} ~ ${data.end_date}，共 ${data.trading_days} 个交易日，选池名次 ${data.rank_start}~${data.rank_end}（${data.n} 只），策略2/1-1 每 ${data.rebalance_days} 个交易日调仓，本次回测耗时 ${(data.elapsed_ms / 1000).toFixed(2)} 秒`;
       } catch (error) {
         errorBox.textContent = '回测失败：' + error.message;
         errorBox.classList.add('show');

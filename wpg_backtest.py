@@ -453,7 +453,7 @@ def strat_hold(data, s, e, pool, fee, st_map):
         hold_cnt.append(len(pos))
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
-    return curve, util, final, hold_cnt, turnover
+    return curve, util, final, hold_cnt, turnover, {}
 
 
 def strat_hold_rebalance(data, s, e, pool, fee, st_map, rebalance_days=1):
@@ -507,7 +507,7 @@ def strat_hold_rebalance(data, s, e, pool, fee, st_map, rebalance_days=1):
         hold_cnt.append(len(pos))
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
-    return curve, util, final, hold_cnt, turnover
+    return curve, util, final, hold_cnt, turnover, {}
 
 
 def _st_daily_rows(data, st_map, s, e):
@@ -527,15 +527,17 @@ def _st_daily_rows(data, st_map, s, e):
     return {t: np.asarray(v, dtype=np.int32) for t, v in out.items()}
 
 
-def _pools_for(data, s, e, n, st_map=None, st_rows=None):
+def _pools_for(data, s, e, n, st_map=None, st_rows=None, rank_start=1):
     """预先计算每个交易日的股票池：先做过滤（有效市值/收盘价、股价不低于 1.3、
-    当日非 ST），再按市值从小到大取前 N 只。返回 {t: 行号数组}"""
+    当日非 ST、上市满 120 个交易日），再按市值从小到大取第 rank_start 至
+    rank_start+n-1 名。返回 {t: 行号数组}"""
     if st_map is not None and st_rows is None:
         st_rows = _st_daily_rows(data, st_map, s, e)
     pools = {}
     idx_all = data.tradable_idx
     row_pos = np.full(len(data.symbols), -1, dtype=np.int32)
     row_pos[idx_all] = np.arange(len(idx_all), dtype=np.int32)
+    first = max(int(rank_start), 1) - 1
     for t in range(s, e + 1):
         idx = idx_all
         vals = data.mv[idx, t]
@@ -550,12 +552,15 @@ def _pools_for(data, s, e, n, st_map=None, st_rows=None):
                 ok[pos[pos >= 0]] = False
         idx = idx[ok]
         vals = vals[ok]
-        if len(idx) == 0:
-            pools[t] = idx
+        avail = len(idx) - first
+        if avail <= 0:
+            pools[t] = idx[:0]
             continue
-        k = min(int(n), len(idx))
-        sel = np.argpartition(vals, k - 1)[:k]
-        pools[t] = idx[sel]
+        k = min(int(n), avail)
+        total = first + k
+        sel = np.argpartition(vals, total - 1)[:total]
+        order = sel[np.argsort(vals[sel])]
+        pools[t] = idx[order[first:first + k]]
     return pools
 
 
@@ -618,7 +623,7 @@ def strat_rotate(data, s, e, n, fee, pools, rebalance_days=1, st_map=None):
         hold_cnt.append(len(pos))
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
-    return curve, util, final, hold_cnt, turnover
+    return curve, util, final, hold_cnt, turnover, {}
 
 
 def strat_rebalance(data, s, e, n, fee, pools):
@@ -688,7 +693,7 @@ def strat_rebalance(data, s, e, n, fee, pools):
         hold_cnt.append(len(pos))
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
-    return curve, util, final, hold_cnt, turnover
+    return curve, util, final, hold_cnt, turnover, {}
 
 
 def strat_take_profit(data, s, e, pools, fee, tp, st_map=None):
@@ -748,7 +753,7 @@ def strat_take_profit(data, s, e, pools, fee, tp, st_map=None):
         hold_cnt.append(len(pos))
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
-    return curve, util, final, hold_cnt, turnover
+    return curve, util, final, hold_cnt, turnover, {}
 
 
 def strat_take_profit_pool(data, s, e, pools, fee, tp, st_map=None):
@@ -758,6 +763,8 @@ def strat_take_profit_pool(data, s, e, pools, fee, tp, st_map=None):
     eq0 = _equity(pos, cash, data.close_ff[:, s])
     curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
     hold_cnt, turnover = [len(pos)], [0.0]
+    tp_sells = 0
+    tp_rebuys = 0
     for t in range(s + 1, e + 1):
         cash, bought, traded = _st_swap(data, t, pos, cash, pools[t], st_map, fee, per_sell=True)
         prev = data.close_ff[:, t - 1]
@@ -778,11 +785,13 @@ def strat_take_profit_pool(data, s, e, pools, fee, tp, st_map=None):
             proceeds = pos.pop(i) * tp_price * (1 - fee)
             cash += proceeds
             traded += proceeds
+            tp_sells += 1
             cv = price[i]
             if cv == cv and cv > 0 and cv < tp_price * (1 - _TP_REBUY_GAP) and not _buy_blocked(data, t, i):
                 pos[i] = proceeds * (1 - fee) / float(cv)
                 cash -= proceeds
                 traded += proceeds
+                tp_rebuys += 1
             else:
                 free_cash += proceeds
                 sold.append(i)
@@ -818,7 +827,75 @@ def strat_take_profit_pool(data, s, e, pools, fee, tp, st_map=None):
         hold_cnt.append(len(pos))
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
-    return curve, util, final, hold_cnt, turnover
+    extra = {
+        "tp_sells": tp_sells,
+        "tp_rebuys": tp_rebuys,
+        "tp_rebuy_pct": (tp_rebuys / tp_sells * 100.0) if tp_sells else 0.0,
+    }
+    return curve, util, final, hold_cnt, turnover, extra
+
+
+def strat_take_profit_close_pool(data, s, e, pools, fee, tp, st_map=None):
+    """策略6-1：与策略6 相同的每日池和卖出后换池逻辑；
+    区别是止盈改用收盘价判断（收盘价较前收涨幅达到阈值即按收盘价卖出），
+    且止盈后不再当日接回，卖出资金直接买入当日池中未持有、收盘涨幅最低的等量股票"""
+    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee, data, s)
+    eq0 = _equity(pos, cash, data.close_ff[:, s])
+    curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
+    hold_cnt, turnover = [len(pos)], [0.0]
+    for t in range(s + 1, e + 1):
+        cash, bought, traded = _st_swap(data, t, pos, cash, pools[t], st_map, fee, per_sell=True)
+        prev = data.close_ff[:, t - 1]
+        price = data.close[:, t]
+        free_cash = 0.0
+        sold = []
+        for i in list(pos.keys()):
+            if i in bought:
+                continue
+            pv = prev[i]
+            cv = price[i]
+            if not (pv == pv and cv == cv) or pv <= 0 or cv <= 0:
+                continue
+            if cv / pv - 1 < tp:
+                continue
+            proceeds = pos.pop(i) * cv * (1 - fee)
+            cash += proceeds
+            traded += proceeds
+            free_cash += proceeds
+            sold.append(i)
+        # 卖出的资金直接换入池内未持有、涨幅最低的等量股票，不接回原股
+        if free_cash > 0 and sold:
+            sold_set = set(sold)
+            cand = []
+            for i in pools[t]:
+                i = int(i)
+                if i in pos or i in sold_set:
+                    continue
+                pv = prev[i]
+                cv = price[i]
+                if not (pv == pv and cv == cv) or pv <= 0 or cv <= 0:
+                    continue
+                sts = st_map.get(data.symbols[i]) if st_map else None
+                if sts and data.dates[t] in sts:
+                    continue
+                if _buy_blocked(data, t, i):
+                    continue
+                cand.append((float(cv / pv - 1), i))
+            cand.sort(key=lambda x: x[0])
+            cand = cand[: len(sold)]
+            if cand:
+                per = free_cash / len(cand)
+                for _, i in cand:
+                    pos[i] = pos.get(i, 0.0) + per * (1 - fee) / float(price[i])
+                    cash -= per
+                traded += free_cash
+        eq = _equity(pos, cash, data.close_ff[:, t])
+        curve.append(eq)
+        util.append((eq - cash) / eq if eq > 0 else 0.0)
+        hold_cnt.append(len(pos))
+        turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
+    final = _final_value(pos, cash, data.close_ff[:, e], fee)
+    return curve, util, final, hold_cnt, turnover, {}
 
 
 def strat_surge(data, s, e, pools, fee, surge, st_map=None, rank_cut=None, buy_by_mv=False):
@@ -830,6 +907,7 @@ def strat_surge(data, s, e, pools, fee, surge, st_map=None, rank_cut=None, buy_b
     eq0 = _equity(pos, cash, data.close_ff[:, s])
     curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
     hold_cnt, turnover = [len(pos)], [0.0]
+    surge_sells = 0
     for t in range(s + 1, e + 1):
         cash, bought, traded = _st_swap(data, t, pos, cash, pools[t], st_map, fee, per_sell=True)
         prev = data.close_ff[:, t - 1]
@@ -864,6 +942,7 @@ def strat_surge(data, s, e, pools, fee, surge, st_map=None, rank_cut=None, buy_b
             if cv / pv - 1 >= avg_gain + surge:
                 proceeds += pos.pop(i) * float(cv) * (1 - fee)
                 sold.append(i)
+                surge_sells += 1
 
         # 已掉出市值前 N+200 名的持仓：收盘卖出
         if rank_cut is not None:
@@ -909,7 +988,7 @@ def strat_surge(data, s, e, pools, fee, surge, st_map=None, rank_cut=None, buy_b
         hold_cnt.append(len(pos))
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
-    return curve, util, final, hold_cnt, turnover
+    return curve, util, final, hold_cnt, turnover, {"surge_sells": surge_sells}
 
 
 _WORKER_DATA = None
@@ -938,6 +1017,8 @@ def _mp_run_strategy(job):
         res = strat_take_profit(data, s, e, pools, fee, tp, st_map)
     elif key == "s6":
         res = strat_take_profit_pool(data, s, e, pools, fee, tp, st_map)
+    elif key == "s6b":
+        res = strat_take_profit_close_pool(data, s, e, pools, fee, tp, st_map)
     elif key == "s5":
         res = strat_surge(data, s, e, pools, fee, surge, st_map, rank_cut)
     elif key == "s7":
@@ -947,18 +1028,25 @@ def _mp_run_strategy(job):
     return key, res
 
 
-def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalance_days=1):
-    """执行 5 种策略回测，返回对比结果和收益率曲线
+def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalance_days=1,
+                 rank_start=1, rank_end=None):
+    """执行多种策略回测，返回对比结果和收益率曲线
 
     参数：
         start_date/end_date: 'YYYY-MM-DD'
         tp_pct: 策略4 止盈涨幅阈值（百分数，如 5 表示 5%）
         surge_pct: 策略5 当日超涨阈值（百分数，如 3 表示 3%）
-        n: 股票只数
+        n: 股票只数（未指定 rank_end 时的结束名次，相当于取前 n 名）
         rebalance_days: 策略2 调仓间隔交易日数（默认 1，即每日）
+        rank_start/rank_end: 选池名次区间（含两端），如 1~50 等价于原来的 n=50
     """
-    if n <= 0:
-        raise ValueError("股票只数必须大于 0")
+    if rank_end is None:
+        rank_end = n
+    rank_start = int(rank_start)
+    rank_end = int(rank_end)
+    if rank_start < 1 or rank_end < rank_start:
+        raise ValueError("选池名次区间不合法：结束名次必须不小于起始名次")
+    n = rank_end - rank_start + 1
     rebalance_days = int(rebalance_days)
     if rebalance_days <= 0:
         raise ValueError("策略2 调仓天数必须大于 0")
@@ -980,17 +1068,17 @@ def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalanc
     surge = float(surge_pct) / 100.0
     fee = FEE_RATE
 
-    # 历史时点 ST：选池口径为“先过滤、再按市值排名取前 N”。
-    # 先按市值取 N+缓冲的宽候选拉取 ST 历史，再逐日剔除 ST 后重新排名取前 N。
-    wide_pools = _pools_for(data, s, e, n + ST_SCAN_BUFFER)
+    # 历史时点 ST：选池口径为“先过滤、再按市值排名取第 rank_start~rank_end 名”。
+    # 先按市值取区间起点+缓冲的宽候选拉取 ST 历史，再逐日剔除 ST 后重新排名取区间。
+    wide_pools = _pools_for(data, s, e, n + ST_SCAN_BUFFER, rank_start=rank_start)
     cand_idx = sorted({int(i) for arr in wide_pools.values() for i in arr})
     st_map = build_st_map(data, cand_idx, dates[s], dates[e])
     st_rows = _st_daily_rows(data, st_map, s, e)
-    pools = _pools_for(data, s, e, n, st_rows=st_rows)
+    pools = _pools_for(data, s, e, n, st_rows=st_rows, rank_start=rank_start)
 
     p0 = pools[s]
-    # 策略5 额外卖出条件：掉出市值前 N+200 名
-    rank_cut = _rank_cutoff(data, s, e, n + 200, st_rows=st_rows)
+    # 策略5 额外卖出条件：掉出市值前 rank_end+200 名
+    rank_cut = _rank_cutoff(data, s, e, rank_end + 200, st_rows=st_rows)
 
     cal_days = max(
         (datetime.strptime(dates[e], "%Y-%m-%d") - datetime.strptime(dates[s], "%Y-%m-%d")).days, 1
@@ -1003,6 +1091,7 @@ def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalanc
         ("s3", "策略3 每日等权", lambda: strat_rebalance(data, s, e, n, fee, pools)),
         ("s4", "策略4 当日止盈", lambda: strat_take_profit(data, s, e, pools, fee, tp, st_map)),
         ("s6", "策略6 止盈换池", lambda: strat_take_profit_pool(data, s, e, pools, fee, tp, st_map)),
+        ("s6b", "策略6-1 收盘止盈换池", lambda: strat_take_profit_close_pool(data, s, e, pools, fee, tp, st_map)),
         ("s5", "策略5 当日超涨", lambda: strat_surge(data, s, e, pools, fee, surge, st_map, rank_cut)),
         ("s7", "策略7 超涨换小市值", lambda: strat_surge(data, s, e, pools, fee, surge, st_map, rank_cut, True)),
     ]
@@ -1032,7 +1121,7 @@ def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalanc
     strategies = []
     all_curves = []
     for key, name, _func in specs:
-        curve, util, final, hold_cnt, turnover = results[key]
+        curve, util, final, hold_cnt, turnover, extra = results[key]
         ret_pct = (final / INIT_CASH - 1) * 100
         ann_pct = ((final / INIT_CASH) ** (365.0 / cal_days) - 1) * 100 if final > 0 else -100.0
         mdd = _max_drawdown(curve) * 100
@@ -1063,6 +1152,10 @@ def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalanc
                 "avg_utilization_pct": round(avg_util, 4),
                 "avg_holdings": round(avg_hold, 2),
                 "avg_turnover_pct": round(avg_turn, 4),
+                "tp_rebuy_pct": round(extra["tp_rebuy_pct"], 4) if "tp_rebuy_pct" in extra else None,
+                "tp_sells": extra.get("tp_sells"),
+                "tp_rebuys": extra.get("tp_rebuys"),
+                "surge_sells": extra.get("surge_sells"),
                 "yearly_returns": yearly,
             }
         )
@@ -1080,6 +1173,8 @@ def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalanc
         "end_date": dates[e],
         "trading_days": e - s + 1,
         "n": n,
+        "rank_start": rank_start,
+        "rank_end": rank_end,
         "rebalance_days": rebalance_days,
         "tp_pct": tp_pct,
         "surge_pct": surge_pct,

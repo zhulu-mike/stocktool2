@@ -38,7 +38,7 @@
             <th style="width:40px;"><input type="checkbox" id="check-all" title="全选" /></th>
             <th>保存时间</th>
             <th>区间</th>
-            <th>股票只数</th>
+            <th>选池名次</th>
             <th>止盈阈值</th>
             <th>超涨阈值</th>
             <th>调仓天数</th>
@@ -92,10 +92,6 @@
       return (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%';
     }
 
-    function recordLabel(item) {
-      return `${item.saved_at}｜${item.start_date}~${item.end_date}｜N=${item.n}｜止盈${item.tp_pct}%｜超涨${item.surge_pct}%`;
-    }
-
     function renderList() {
       historyBody.innerHTML = '';
       if (!items.length) {
@@ -110,7 +106,7 @@
           <td><input type="checkbox" class="row-check" data-id="${item.id}" /></td>
           <td>${item.saved_at}</td>
           <td>${item.start_date} ~ ${item.end_date}</td>
-          <td>${item.n}</td>
+          <td>${item.rank_start || 1}~${item.rank_end || item.n}</td>
           <td>${item.tp_pct}%</td>
           <td>${item.surge_pct}%</td>
           <td>${item.rebalance_days}</td>
@@ -156,7 +152,7 @@
       const firstStrategy = records[0].strategies || [];
       let html = '<thead><tr><th rowspan="2">策略</th>';
       records.forEach((rec) => {
-        html += `<th colspan="4">${rec.saved_at}<div class="compare-head-sub">${rec.start_date}~${rec.end_date}｜N=${rec.n}｜止盈${rec.tp_pct}%｜超涨${rec.surge_pct}%</div></th>`;
+        html += `<th colspan="4">${rec.saved_at}<div class="compare-head-sub">${rec.start_date}~${rec.end_date}｜名次${rec.rank_start || 1}~${rec.rank_end || rec.n}｜止盈${rec.tp_pct}%｜超涨${rec.surge_pct}%</div></th>`;
       });
       html += '</tr><tr>';
       records.forEach(() => {
@@ -185,7 +181,7 @@
       records.forEach((rec, ri) => {
         (rec.strategies || []).forEach((s, si) => {
           series.push({
-            name: `${rec.saved_at.slice(5)} N=${rec.n} ${s.name}`,
+            name: `${rec.saved_at.slice(5)} 名次${rec.rank_start || 1}~${rec.rank_end || rec.n} ${s.name}`,
             type: 'line',
             showSymbol: false,
             sampling: 'lttb',

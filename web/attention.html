@@ -193,11 +193,26 @@
                 tbody.appendChild(tr);
             });
 
-            // 更新表头排序标记
+            // 更新表头排序标记，并在指定列展示当前分组平均涨幅
+            const calcAvg = key => {
+                const vals = stocks.map(s => s[key]).filter(v => v != null);
+                return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+            };
+            const avgKeys = ['today_change', 'bull_change', 'min_change'];
+            const avgMap = {};
+            avgKeys.forEach(k => { avgMap[k] = calcAvg(k); });
             document.querySelectorAll('th[data-sort]').forEach(th => {
+                const key = th.dataset.sort;
                 th.classList.remove('sort-asc', 'sort-desc');
                 if (th.dataset.sort === sortKey) {
                     th.classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+                }
+                if (!th.dataset.label) {
+                    th.dataset.label = th.textContent.trim();
+                }
+                if (avgKeys.includes(key)) {
+                    const v = avgMap[key];
+                    th.textContent = th.dataset.label + (v == null ? '' : ' ' + v.toFixed(1) + '%');
                 }
             });
         }

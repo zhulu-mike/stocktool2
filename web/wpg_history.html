@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微盘股回测历史对比</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="./canzhai-trend/_shared/js/echarts.min.js"></script>
+  <style>
+    .result-table table { min-width: 900px; }
+    .history-list table { min-width: 1100px; }
+    .metric-note { color: #6c757d; font-size: 12px; }
+    .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+    .empty { color: #6c757d; text-align: center; padding: 18px; }
+    .compare-head-sub { font-size: 11px; color: #6c757d; font-weight: normal; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="nav-links">
+      <a href="index.html" target="_blank">可转债列表</a>
+      <a href="market_ratio.html" target="_blank">市场比例</a>
+      <a href="small_stocks.html" target="_blank">小盘股排名</a>
+      <a href="wpg_backtest.html" target="_blank">微盘股回测</a>
+    </div>
+
+    <h1>微盘股回测历史对比</h1>
+
+    <div class="status-row" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <span id="status-text">加载中...</span>
+      <button type="button" id="reload-button">刷新列表</button>
+    </div>
+
+    <div class="result-table table-wrapper history-list" style="max-height:420px;overflow:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px;"><input type="checkbox" id="check-all" title="全选" /></th>
+            <th>保存时间</th>
+            <th>区间</th>
+            <th>股票只数</th>
+            <th>止盈阈值</th>
+            <th>超涨阈值</th>
+            <th>调仓天数</th>
+            <th>交易日</th>
+            <th>策略2收益</th>
+          </tr>
+        </thead>
+        <tbody id="history-body">
+          <tr><td colspan="9" class="empty">暂无保存记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" id="compare-button" disabled>对比选中记录</button>
+      <span id="compare-status" class="metric-note"></span>
+    </div>
+
+    <div id="compare-area" style="display:none;">
+      <h2>指标对比</h2>
+      <div class="result-table table-wrapper" style="max-height:none;overflow-x:auto;">
+        <table id="compare-table"></table>
+      </div>
+
+      <h2>收益率曲线对比</h2>
+      <div class="chart-container" style="height: 620px;">
+        <div id="history-chart" style="width:100%;height:100%;"></div>
+      </div>
+      <p class="metric-note">同颜色代表同一策略，不同线型代表不同记录；鼠标悬停查看对应日期各记录策略的收益率。</p>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = ['#2f6ce5', '#e83123', '#00a000', '#f59e0b', '#8b5cf6', '#0891b2', '#db2777', '#475569'];
+    const DASHES = ['solid', 'dashed', 'dotted', 'dashDot'];
+
+    const statusText = document.getElementById('status-text');
+    const historyBody = document.getElementById('history-body');
+    const checkAll = document.getElementById('check-all');
+    const compareButton = document.getElementById('compare-button');
+    const compareStatus = document.getElementById('compare-status');
+    const compareArea = document.getElementById('compare-area');
+    const compareTable = document.getElementById('compare-table');
+    const reloadButton = document.getElementById('reload-button');
+    const chart = echarts.init(document.getElementById('history-chart'));
+
+    let items = [];
+
+    function fmtPct(v) {
+      if (v == null || Number.isNaN(v)) return '-';
+      return (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+    }
+
+    function recordLabel(item) {
+      return `${item.saved_at}｜${item.start_date}~${item.end_date}｜N=${item.n}｜止盈${item.tp_pct}%｜超涨${item.surge_pct}%`;
+    }
+
+    function renderList() {
+      historyBody.innerHTML = '';
+      if (!items.length) {
+        historyBody.innerHTML = '<tr><td colspan="9" class="empty">暂无保存记录</td></tr>';
+        compareButton.disabled = true;
+        return;
+      }
+      items.forEach((item) => {
+        const tr = document.createElement('tr');
+        const s2 = (item.strategies || []).find((s) => s.key === 's2');
+        tr.innerHTML = `
+          <td><input type="checkbox" class="row-check" data-id="${item.id}" /></td>
+          <td>${item.saved_at}</td>
+          <td>${item.start_date} ~ ${item.end_date}</td>
+          <td>${item.n}</td>
+          <td>${item.tp_pct}%</td>
+          <td>${item.surge_pct}%</td>
+          <td>${item.rebalance_days}</td>
+          <td>${item.trading_days}</td>
+          <td class="${s2 && s2.return_pct >= 0 ? 'up' : 'down'}">${s2 ? fmtPct(s2.return_pct) : '-'}</td>
+        `;
+        historyBody.appendChild(tr);
+      });
+      document.querySelectorAll('.row-check').forEach((cb) => {
+        cb.addEventListener('change', updateCompareButton);
+      });
+      checkAll.checked = false;
+      updateCompareButton();
+    }
+
+    function updateCompareButton() {
+      const n = document.querySelectorAll('.row-check:checked').length;
+      compareButton.disabled = n === 0;
+      compareStatus.textContent = n ? `已选 ${n} 条记录` : '';
+    }
+
+    function selectedIds() {
+      return Array.from(document.querySelectorAll('.row-check:checked')).map((cb) => cb.dataset.id);
+    }
+
+    async function loadList() {
+      statusText.textContent = '加载中...';
+      try {
+        const response = await fetch('/wpg-backtest-history', { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || '加载失败');
+        }
+        items = data.items || [];
+        renderList();
+        statusText.textContent = items.length ? `共 ${items.length} 条保存记录，勾选后可对比` : '暂无保存记录，请先到“微盘股回测”页面保存结果';
+      } catch (error) {
+        statusText.textContent = '加载失败：' + error.message;
+      }
+    }
+
+    function renderCompareTable(records) {
+      const firstStrategy = records[0].strategies || [];
+      let html = '<thead><tr><th rowspan="2">策略</th>';
+      records.forEach((rec) => {
+        html += `<th colspan="4">${rec.saved_at}<div class="compare-head-sub">${rec.start_date}~${rec.end_date}｜N=${rec.n}｜止盈${rec.tp_pct}%｜超涨${rec.surge_pct}%</div></th>`;
+      });
+      html += '</tr><tr>';
+      records.forEach(() => {
+        html += '<th>收益率</th><th>年化</th><th>最大回撤</th><th>资金利用率</th>';
+      });
+      html += '</tr></thead><tbody>';
+
+      firstStrategy.forEach((s, si) => {
+        html += `<tr><td>${s.name}</td>`;
+        records.forEach((rec) => {
+          const cur = (rec.strategies || [])[si] || {};
+          const cls = (cur.return_pct || 0) >= 0 ? 'up' : 'down';
+          html += `<td class="${cls}">${fmtPct(cur.return_pct)}</td>
+                   <td class="${cls}">${fmtPct(cur.annualized_pct)}</td>
+                   <td>${cur.max_drawdown_pct == null ? '-' : Number(cur.max_drawdown_pct).toFixed(2) + '%'}</td>
+                   <td>${cur.avg_utilization_pct == null ? '-' : Number(cur.avg_utilization_pct).toFixed(2) + '%'}</td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      compareTable.innerHTML = html;
+    }
+
+    function renderCompareChart(records) {
+      const series = [];
+      records.forEach((rec, ri) => {
+        (rec.strategies || []).forEach((s, si) => {
+          series.push({
+            name: `${rec.saved_at.slice(5)} N=${rec.n} ${s.name}`,
+            type: 'line',
+            showSymbol: false,
+            sampling: 'lttb',
+            lineStyle: { width: 1.4, type: DASHES[ri % DASHES.length] },
+            itemStyle: { color: COLORS[si % COLORS.length] },
+            data: rec.dates.map((d, i) => [d, (rec.curves[si] || [])[i]])
+          });
+        });
+      });
+
+      chart.setOption({
+        tooltip: {
+          trigger: 'axis',
+          valueFormatter: (v) => (v == null ? '-' : Number(v).toFixed(2) + '%')
+        },
+        legend: { top: 0, type: 'scroll', textStyle: { fontSize: 11 } },
+        grid: { left: 70, right: 30, top: 64, bottom: 90 },
+        xAxis: { type: 'time', axisLabel: { hideOverlap: true } },
+        yAxis: {
+          type: 'value',
+          name: '收益率(%)',
+          axisLabel: { formatter: '{value}%' },
+          splitLine: { lineStyle: { type: 'dashed' } }
+        },
+        dataZoom: [
+          { type: 'inside', start: 0, end: 100 },
+          { type: 'slider', start: 0, end: 100, height: 24, bottom: 24 }
+        ],
+        series: series
+      }, true);
+    }
+
+    async function compareSelected() {
+      const ids = selectedIds();
+      if (!ids.length) {
+        return;
+      }
+      compareStatus.textContent = '加载选中记录中...';
+      try {
+        const response = await fetch('/wpg-backtest-history-detail?ids=' + encodeURIComponent(ids.join(',')), { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || '加载失败');
+        }
+        const records = data.records || [];
+        if (!records.length) {
+          throw new Error('没有找到对应的历史记录');
+        }
+        records.sort((a, b) => (a.saved_at < b.saved_at ? -1 : 1));
+        compareArea.style.display = 'block';
+        renderCompareTable(records);
+        renderCompareChart(records);
+        compareStatus.textContent = `已展示 ${records.length} 条记录`;
+        chart.resize();
+      } catch (error) {
+        compareStatus.textContent = '对比失败：' + error.message;
+      }
+    }
+
+    checkAll.addEventListener('change', () => {
+      document.querySelectorAll('.row-check').forEach((cb) => { cb.checked = checkAll.checked; });
+      updateCompareButton();
+    });
+    compareButton.addEventListener('click', compareSelected);
+    reloadButton.addEventListener('click', loadList);
+    window.addEventListener('resize', () => chart.resize());
+
+    loadList();
+  </script>
+</body>
+</html>

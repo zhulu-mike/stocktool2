@@ -7,7 +7,9 @@
 避免回测时逐日调用接口，保证计算速度。
 
 微盘股池口径参考 StockPirceProcessor.calculate_wpg：
-剔除 ST、剔除 9/2 开头代码，按当日总市值 tot_mv 从小到大取前 N 只。
+剔除 ST、9/2 开头代码、股价低于 1.3 元、上市不足 120 个交易日的新股，
+再按当日总市值 tot_mv 从小到大取前 N 只。
+所有买入操作中，目标股票当日收盘涨停则不成交（按板块涨跌幅上限判定）。
 （calculate_wpg 通过 stk_get_daily_mktvalue_pt 取市值，本地 parquet 的 tot_mv
   正是同一接口下载的数据。）
 
@@ -32,9 +34,10 @@ from __future__ import annotations
 
 import glob
 import json
+import multiprocessing as mp
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from datetime import datetime
 
 import numpy as np
@@ -60,6 +63,10 @@ FEE_RATE = 0.0002  # 单边佣金万1 + 滑点万1
 _TP_REBUY_GAP = 0.02    # 止盈当日收盘价低于止盈价 2% 以上才回补
 _TP_ADJUST_N = 5        # 策略4 当日未回补的资金平均加仓持仓中涨幅最低的股票数
 MIN_POOL_PRICE = 1.3   # 选池时剔除股价低于 1.3 元的股票
+MIN_LISTED_DAYS = 120  # 剔除上市不足 120 个交易日的新股
+
+MP_SPAN_DAYS = 365 * 6  # 回测跨度超过 6 年时启用多进程
+MP_WORKERS = 4          # 多进程数
 ST_SCAN_BUFFER = 400   # 拉取 ST 历史时的候选缓冲：先按市值取 N+缓冲，再逐日剔除 ST 后重排
 
 
@@ -192,6 +199,9 @@ class WpgData:
         self.high = high
         self.mv = mv
         self.close_ff = _ffill(close)
+        valid = ~np.isnan(close)
+        # 每只股票首个有效收盘价所在交易日（用于判断上市天数）
+        self.first_idx = np.where(valid.any(axis=1), valid.argmax(axis=1), 10 ** 9)
         self.date_index = {d: i for i, d in enumerate(dates)}
 
         st_exclude = _load_st_exclude()
@@ -306,9 +316,40 @@ def get_data():
     return _DATA
 
 
-def _buy_equal(cash, idx_list, price_col, fee):
-    """把 cash 等权买入 idx_list，返回 (持仓字典, 剩余现金)"""
-    valid = [int(i) for i in idx_list if price_col[i] > 0 and not np.isnan(price_col[i])]
+def _limit_ratio(code, date_str):
+    """按板块与日期返回涨停幅度（用于判定买入日是否涨停）"""
+    if code.startswith(("688", "689")):
+        return 0.20
+    if code.startswith(("300", "301")):
+        return 0.20 if date_str >= "2020-08-24" else 0.10
+    if code.startswith(("4", "8", "920")):
+        return 0.30
+    return 0.10
+
+
+def _buy_blocked(data, t, i):
+    """买入日收盘涨停则不成交"""
+    if t <= 0:
+        return False
+    cv = data.close[i, t]
+    pv = data.close_ff[i, t - 1]
+    if not (cv == cv and pv == pv) or pv <= 0:
+        return False
+    ratio = _limit_ratio(data.codes[i], data.dates[t])
+    return float(cv / pv - 1) >= ratio - 0.004
+
+
+def _buy_equal(cash, idx_list, price_col, fee, data=None, t=None):
+    """把 cash 等权买入 idx_list，返回 (持仓字典, 剩余现金)；
+    传入 data/t 时跳过当日收盘涨停的股票（涨停买不进）"""
+    valid = []
+    for i in idx_list:
+        i = int(i)
+        if not (price_col[i] > 0) or np.isnan(price_col[i]):
+            continue
+        if data is not None and t is not None and _buy_blocked(data, t, i):
+            continue
+        valid.append(i)
     pos = {}
     if not valid:
         return pos, cash
@@ -380,6 +421,8 @@ def _st_swap(data, t, pos, cash, pool, st_map, fee, per_sell=False):
         sts = st_map.get(data.symbols[i])
         if sts and date in sts:
             continue
+        if _buy_blocked(data, t, i):
+            continue
         cands.append((float(cv / pv - 1), i))
     cands.sort(key=lambda x: x[0])
     cands = cands[: n_sold if per_sell else 1]
@@ -397,7 +440,7 @@ def _st_swap(data, t, pos, cash, pool, st_map, fee, per_sell=False):
 
 def strat_hold(data, s, e, pool, fee, st_map):
     """策略1：买入持有（持仓转 ST 则卖出并换入池内涨幅最低的一只）"""
-    pos, cash = _buy_equal(INIT_CASH, pool, data.close[:, s], fee)
+    pos, cash = _buy_equal(INIT_CASH, pool, data.close[:, s], fee, data, s)
     curve, util = [], []
     hold_cnt, turnover = [], []
     for t in range(s, e + 1):
@@ -416,7 +459,7 @@ def strat_hold(data, s, e, pool, fee, st_map):
 def strat_hold_rebalance(data, s, e, pool, fee, st_map, rebalance_days=1):
     """策略1-1：与策略1相同的初始买入与 ST 换仓（不换股）；
     每隔 rebalance_days 个交易日把现有持仓重新平权一次（只调整权重）"""
-    pos, cash = _buy_equal(INIT_CASH, pool, data.close[:, s], fee)
+    pos, cash = _buy_equal(INIT_CASH, pool, data.close[:, s], fee, data, s)
     curve, util = [], []
     hold_cnt, turnover = [], []
     for t in range(s, e + 1):
@@ -441,12 +484,16 @@ def strat_hold_rebalance(data, s, e, pool, fee, st_map, rebalance_days=1):
                     # 再买入低配部分（现金不足时按比例缩减）
                     need = 0.0
                     for i in tradable:
+                        if _buy_blocked(data, t, i):
+                            continue
                         cur = pos[i] * float(price[i])
                         if cur < target:
                             need += target - cur
                     if need > 0 and cash > 0:
                         scale = min(1.0, cash / need)
                         for i in tradable:
+                            if _buy_blocked(data, t, i):
+                                continue
                             cur = pos[i] * float(price[i])
                             if cur < target:
                                 spend = (target - cur) * scale
@@ -494,6 +541,8 @@ def _pools_for(data, s, e, n, st_map=None, st_rows=None):
         vals = data.mv[idx, t]
         closes = data.close[idx, t]
         ok = ~np.isnan(vals) & ~np.isnan(closes) & (closes >= MIN_POOL_PRICE)
+        # 剔除上市不足 120 个交易日的新股（次新股连续涨停无法成交）
+        ok &= (t - data.first_idx[idx]) >= MIN_LISTED_DAYS - 1
         if st_rows:
             bad = st_rows.get(t)
             if bad is not None:
@@ -521,6 +570,8 @@ def _rank_cutoff(data, s, e, k, st_rows=None):
         vals = data.mv[idx, t]
         closes = data.close[idx, t]
         ok = ~np.isnan(vals) & ~np.isnan(closes) & (closes >= MIN_POOL_PRICE)
+        # 剔除上市不足 120 个交易日的新股（次新股连续涨停无法成交）
+        ok &= (t - data.first_idx[idx]) >= MIN_LISTED_DAYS - 1
         if st_rows:
             bad = st_rows.get(t)
             if bad is not None:
@@ -533,7 +584,7 @@ def _rank_cutoff(data, s, e, k, st_rows=None):
 
 def strat_rotate(data, s, e, n, fee, pools, rebalance_days=1, st_map=None):
     """策略2：每 rebalance_days 个交易日市值轮动，卖出被剔除的，平权买入新入选的"""
-    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee)
+    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee, data, s)
     eq0 = _equity(pos, cash, data.close_ff[:, s])
     curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
     hold_cnt, turnover = [len(pos)], [0.0]
@@ -551,7 +602,8 @@ def strat_rotate(data, s, e, n, fee, pools, rebalance_days=1, st_map=None):
                         cash += amount
                         traded += amount
 
-            entrants = [i for i in pool_set if i not in pos and price[i] > 0 and not np.isnan(price[i])]
+            entrants = [i for i in pool_set if i not in pos and price[i] > 0 and not np.isnan(price[i])
+                        and not _buy_blocked(data, t, i)]
             if entrants and cash > 0:
                 spent = cash
                 per = cash / len(entrants)
@@ -574,7 +626,7 @@ def strat_rebalance(data, s, e, n, fee, pools):
     掉出池子的全部卖出；仍在池内、只是权重超标的只卖出超出等权的部分；
     新进入的以及权重不足的，用卖出所得资金补足。避免卖出后原价买回同一只，
     显著降低换手和手续费（允许非整百股）"""
-    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee)
+    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee, data, s)
     eq0 = _equity(pos, cash, data.close_ff[:, s])
     curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
     hold_cnt, turnover = [len(pos)], [0.0]
@@ -613,12 +665,16 @@ def strat_rebalance(data, s, e, n, fee, pools):
             # 3) 买入新进入和权重不足的部分（现金不足时按比例缩减）
             need = 0.0
             for i in pool:
+                if _buy_blocked(data, t, i):
+                    continue
                 cur = pos[i] * float(price[i]) if i in pos else 0.0
                 if cur < target:
                     need += target - cur
             if need > 0 and cash > 0:
                 scale = min(1.0, cash / need)
                 for i in pool:
+                    if _buy_blocked(data, t, i):
+                        continue
                     cur = pos[i] * float(price[i]) if i in pos else 0.0
                     gap = target - cur
                     if gap > 0:
@@ -639,7 +695,7 @@ def strat_take_profit(data, s, e, pools, fee, tp, st_map=None):
     """策略4：每日池；盘中达到止盈涨幅后按止盈价卖出；
     当日收盘低于止盈价 2% 以上则当日回补该股；
     未回补的资金用于平均加仓当日持仓中收盘涨幅最低的 5 只"""
-    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee)
+    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee, data, s)
     eq0 = _equity(pos, cash, data.close_ff[:, s])
     curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
     hold_cnt, turnover = [len(pos)], [0.0]
@@ -664,7 +720,7 @@ def strat_take_profit(data, s, e, pools, fee, tp, st_map=None):
             traded += proceeds
             # 收盘价低于止盈价 2% 以上 -> 用卖出资金按收盘价当日回补
             cv = price[i]
-            if cv == cv and cv > 0 and cv < tp_price * (1 - _TP_REBUY_GAP):
+            if cv == cv and cv > 0 and cv < tp_price * (1 - _TP_REBUY_GAP) and not _buy_blocked(data, t, i):
                 pos[i] = proceeds * (1 - fee) / float(cv)
                 cash -= proceeds
                 traded += proceeds
@@ -676,7 +732,7 @@ def strat_take_profit(data, s, e, pools, fee, tp, st_map=None):
             for i in pos:
                 pv = prev[i]
                 cv = price[i]
-                if pv == pv and cv == cv and pv > 0 and cv > 0:
+                if pv == pv and cv == cv and pv > 0 and cv > 0 and not _buy_blocked(data, t, i):
                     cand.append((float(cv / pv - 1), i))
             cand.sort(key=lambda x: x[0])
             cand = cand[:_TP_ADJUST_N]
@@ -698,7 +754,7 @@ def strat_take_profit(data, s, e, pools, fee, tp, st_map=None):
 def strat_take_profit_pool(data, s, e, pools, fee, tp, st_map=None):
     """策略6：与策略4相同；当日未回补的资金改为平权买入
     当日池中未持有、收盘涨幅最低的与卖出数量相同的股票，维持持仓 N 只"""
-    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee)
+    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee, data, s)
     eq0 = _equity(pos, cash, data.close_ff[:, s])
     curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
     hold_cnt, turnover = [len(pos)], [0.0]
@@ -723,7 +779,7 @@ def strat_take_profit_pool(data, s, e, pools, fee, tp, st_map=None):
             cash += proceeds
             traded += proceeds
             cv = price[i]
-            if cv == cv and cv > 0 and cv < tp_price * (1 - _TP_REBUY_GAP):
+            if cv == cv and cv > 0 and cv < tp_price * (1 - _TP_REBUY_GAP) and not _buy_blocked(data, t, i):
                 pos[i] = proceeds * (1 - fee) / float(cv)
                 cash -= proceeds
                 traded += proceeds
@@ -744,6 +800,8 @@ def strat_take_profit_pool(data, s, e, pools, fee, tp, st_map=None):
                     continue
                 sts = st_map.get(data.symbols[i]) if st_map else None
                 if sts and data.dates[t] in sts:
+                    continue
+                if _buy_blocked(data, t, i):
                     continue
                 cand.append((float(cv / pv - 1), i))
             cand.sort(key=lambda x: x[0])
@@ -768,7 +826,7 @@ def strat_surge(data, s, e, pools, fee, surge, st_map=None, rank_cut=None, buy_b
     持仓已掉出市值前 N+200 名的也收盘卖出；
     卖出资金等权买入当日池中收盘涨幅最低的与卖出数量相同的股票，维持持仓 N 只
     （buy_by_mv=True 时改为买入池中未持有的市值最小的等量股票，即策略7）"""
-    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee)
+    pos, cash = _buy_equal(INIT_CASH, pools[s], data.close[:, s], fee, data, s)
     eq0 = _equity(pos, cash, data.close_ff[:, s])
     curve, util = [eq0], [(eq0 - cash) / eq0 if eq0 > 0 else 0.0]
     hold_cnt, turnover = [len(pos)], [0.0]
@@ -831,7 +889,7 @@ def strat_surge(data, s, e, pools, fee, surge, st_map=None, rank_cut=None, buy_b
                     continue
                 pv = prev[i]
                 cv = price[i]
-                if pv == pv and cv == cv and pv > 0:
+                if pv == pv and cv == cv and pv > 0 and not _buy_blocked(data, t, i):
                     cand.append((float(cv / pv - 1), i))
             if buy_by_mv:
                 cand.sort(key=lambda x: data.mv[x[1], t] if data.mv[x[1], t] == data.mv[x[1], t] else np.inf)
@@ -852,6 +910,41 @@ def strat_surge(data, s, e, pools, fee, surge, st_map=None, rank_cut=None, buy_b
         turnover.append((traded / 2.0) / eq if eq > 0 else 0.0)
     final = _final_value(pos, cash, data.close_ff[:, e], fee)
     return curve, util, final, hold_cnt, turnover
+
+
+_WORKER_DATA = None
+
+
+def _mp_init():
+    """多进程 worker 初始化：各自从本地缓存加载行情矩阵（不通过管道传输大数组）"""
+    global _WORKER_DATA
+    _WORKER_DATA = get_data()
+
+
+def _mp_run_strategy(job):
+    """多进程 worker：按策略 key 执行单个策略，返回 (key, 结果元组)"""
+    key, s, e, n, fee, tp, surge, rb, pools, rank_cut, cand_idx, start_str, end_str = job
+    data = _WORKER_DATA if _WORKER_DATA is not None else get_data()
+    st_map = build_st_map(data, cand_idx, start_str, end_str)
+    if key == "s1":
+        res = strat_hold(data, s, e, pools[s], fee, st_map)
+    elif key == "s1b":
+        res = strat_hold_rebalance(data, s, e, pools[s], fee, st_map, rb)
+    elif key == "s2":
+        res = strat_rotate(data, s, e, n, fee, pools, rb, st_map)
+    elif key == "s3":
+        res = strat_rebalance(data, s, e, n, fee, pools)
+    elif key == "s4":
+        res = strat_take_profit(data, s, e, pools, fee, tp, st_map)
+    elif key == "s6":
+        res = strat_take_profit_pool(data, s, e, pools, fee, tp, st_map)
+    elif key == "s5":
+        res = strat_surge(data, s, e, pools, fee, surge, st_map, rank_cut)
+    elif key == "s7":
+        res = strat_surge(data, s, e, pools, fee, surge, st_map, rank_cut, True)
+    else:
+        raise ValueError(f"未知策略: {key}")
+    return key, res
 
 
 def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalance_days=1):
@@ -904,7 +997,7 @@ def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalanc
     )
 
     specs = [
-        ("s1", "策略1 买入持有", lambda: strat_hold(data, s, e, p0, fee, st_map)),
+        ("s1", "策略1 持有不动", lambda: strat_hold(data, s, e, p0, fee, st_map)),
         ("s1b", "策略1-1 持仓平权", lambda: strat_hold_rebalance(data, s, e, p0, fee, st_map, rebalance_days)),
         ("s2", "策略2 市值轮动", lambda: strat_rotate(data, s, e, n, fee, pools, rebalance_days, st_map)),
         ("s3", "策略3 每日等权", lambda: strat_rebalance(data, s, e, n, fee, pools)),
@@ -914,10 +1007,32 @@ def run_backtest(start_date, end_date, tp_pct=5.0, surge_pct=3.0, n=50, rebalanc
         ("s7", "策略7 超涨换小市值", lambda: strat_surge(data, s, e, pools, fee, surge, st_map, rank_cut, True)),
     ]
 
+    # 区间跨度超过 6 年时，改用 4 进程并行计算各策略。
+    # Windows 下用 spawn，worker 各自从本地缓存加载行情矩阵，避免通过管道传输大数组。
+    use_mp = cal_days > MP_SPAN_DAYS
+    results = {}
+    if use_mp:
+        print(f"区间跨度 {cal_days / 365.0:.1f} 年，超过 6 年，启用 {MP_WORKERS} 进程并行计算策略", flush=True)
+        jobs = [
+            (key, s, e, n, fee, tp, surge, rebalance_days, pools, rank_cut,
+             cand_idx, dates[s], dates[e])
+            for key, _name, _func in specs
+        ]
+        with ProcessPoolExecutor(
+            max_workers=MP_WORKERS,
+            mp_context=mp.get_context("spawn"),
+            initializer=_mp_init,
+        ) as ex:
+            for key, res in ex.map(_mp_run_strategy, jobs):
+                results[key] = res
+    else:
+        for key, _name, func in specs:
+            results[key] = func()
+
     strategies = []
     all_curves = []
-    for key, name, func in specs:
-        curve, util, final, hold_cnt, turnover = func()
+    for key, name, _func in specs:
+        curve, util, final, hold_cnt, turnover = results[key]
         ret_pct = (final / INIT_CASH - 1) * 100
         ann_pct = ((final / INIT_CASH) ** (365.0 / cal_days) - 1) * 100 if final > 0 else -100.0
         mdd = _max_drawdown(curve) * 100

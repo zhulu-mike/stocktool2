@@ -26,6 +26,25 @@ stock_delisted_set = set()
 DATA_FILE = "stocks/stock_label.json"
 BASE_FILE = "stocks/all_base.json"
 
+# 微盘股回测历史保存
+WPG_HISTORY_DIR = os.path.join("stocks", "wpg_bt_history")
+WPG_HISTORY_INDEX = os.path.join(WPG_HISTORY_DIR, "_index.json")
+
+
+def load_wpg_history_index():
+    try:
+        with open(WPG_HISTORY_INDEX, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def save_wpg_history_index(items):
+    os.makedirs(WPG_HISTORY_DIR, exist_ok=True)
+    with open(WPG_HISTORY_INDEX, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False)
+
+
 def load_stock_labels():
     """加载股票标签数据到内存"""
     global stock_labels_cache
@@ -711,6 +730,10 @@ class RealtimeProxyHandler(SimpleHTTPRequestHandler):
             self.handle_get_finance_schemes()
         elif parsed.path == "/wpg-backtest":
             self.handle_wpg_backtest(parsed.query)
+        elif parsed.path == "/wpg-backtest-history":
+            self.handle_wpg_history()
+        elif parsed.path == "/wpg-backtest-history-detail":
+            self.handle_wpg_history_detail(parsed.query)
         else:
             super().do_GET()
     
@@ -730,6 +753,8 @@ class RealtimeProxyHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/finance-schemes":
             self.handle_post_finance_schemes()
+        elif parsed.path == "/wpg-backtest-save":
+            self.handle_wpg_save()
         else:
             self.send_response(404)
             self.end_headers()
@@ -1193,6 +1218,83 @@ class RealtimeProxyHandler(SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             self.wfile.write(json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8"))
+
+    def _send_json(self, payload, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+
+    def handle_wpg_save(self):
+        """保存一次回测结果到 stocks/wpg_bt_history，并更新索引"""
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not payload.get("strategies") or not payload.get("curves"):
+                raise ValueError("没有可保存的回测结果")
+            now = datetime.now()
+            rid = now.strftime("%Y%m%d_%H%M%S_%f")[:-3]
+            record = dict(payload)
+            record["id"] = rid
+            record["saved_at"] = now.strftime("%Y-%m-%d %H:%M:%S")
+            os.makedirs(WPG_HISTORY_DIR, exist_ok=True)
+            with open(os.path.join(WPG_HISTORY_DIR, rid + ".json"), "w", encoding="utf-8") as f:
+                json.dump(record, f, ensure_ascii=False)
+            summary = {
+                "id": rid,
+                "saved_at": record["saved_at"],
+                "start_date": payload.get("start_date"),
+                "end_date": payload.get("end_date"),
+                "n": payload.get("n"),
+                "tp_pct": payload.get("tp_pct"),
+                "surge_pct": payload.get("surge_pct"),
+                "rebalance_days": payload.get("rebalance_days"),
+                "trading_days": payload.get("trading_days"),
+                "strategies": [
+                    {
+                        "key": s.get("key"),
+                        "name": s.get("name"),
+                        "return_pct": s.get("return_pct"),
+                        "annualized_pct": s.get("annualized_pct"),
+                        "max_drawdown_pct": s.get("max_drawdown_pct"),
+                        "avg_utilization_pct": s.get("avg_utilization_pct"),
+                        "avg_holdings": s.get("avg_holdings"),
+                        "avg_turnover_pct": s.get("avg_turnover_pct"),
+                    }
+                    for s in payload["strategies"]
+                ],
+            }
+            index = load_wpg_history_index()
+            index.insert(0, summary)
+            save_wpg_history_index(index)
+            self._send_json({"ok": True, "id": rid})
+        except Exception as exc:
+            print(f"保存回测结果失败: {exc}", flush=True)
+            traceback.print_exc()
+            self._send_json({"error": str(exc)}, 500)
+
+    def handle_wpg_history(self):
+        try:
+            self._send_json({"items": load_wpg_history_index()})
+        except Exception as exc:
+            self._send_json({"error": str(exc)}, 500)
+
+    def handle_wpg_history_detail(self, query_string):
+        try:
+            ids = parse_qs(query_string).get("ids", [""])[0]
+            records = []
+            for rid in ids.split(","):
+                rid = rid.strip()
+                if not rid or "/" in rid or "\\" in rid or ".." in rid:
+                    continue
+                path = os.path.join(WPG_HISTORY_DIR, rid + ".json")
+                if os.path.exists(path):
+                    with open(path, "r", encoding="utf-8") as f:
+                        records.append(json.load(f))
+            self._send_json({"records": records})
+        except Exception as exc:
+            self._send_json({"error": str(exc)}, 500)
 
     def log_message(self, format, *args):
         return

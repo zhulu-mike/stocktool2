@@ -72,6 +72,7 @@
       <a href="index.html" target="_blank">可转债列表</a>
       <a href="market_ratio.html" target="_blank">市场比例</a>
       <a href="small_stocks.html" target="_blank">小盘股排名</a>
+      <a href="wpg_history.html" target="_blank">回测历史</a>
     </div>
 
     <h1>微盘股策略回测</h1>
@@ -101,9 +102,10 @@
     <div class="loading-mask" id="loading-mask">回测计算中，请稍候……（首次加载行情数据约需 1 分钟）</div>
     <div class="error-box" id="error-box"></div>
 
-    <div class="status-row">
+    <div class="status-row" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
       <span id="data-status">选择参数后点击“开始回测”</span>
-      <span id="meta-status"></span>
+      <button type="button" id="save-button" disabled>保存本次结果</button>
+      <span id="save-status" class="metric-note"></span>
     </div>
 
     <div class="result-table table-wrapper" style="max-height:none;">
@@ -139,7 +141,8 @@
       <p>平均资金利用率 = 回测期内每个交易日“持仓市值 / 总资产”的平均值，反映资金闲置程度（策略4 止盈后未回补的资金会降低利用率）。</p>
       <p>日均持仓数量 = 回测期内每个交易日收盘后持仓只数的平均值；日均换手率 = 每日“（买入金额 + 卖出金额）/ 2 ÷ 当日总资产”的平均值（不含初始建仓）。</p>
       <p>分年度收益：点击策略行展开，按自然年统计，每年收益 = 该年最后一个交易日权益 / 上一年最后一个交易日权益 - 1；首年以初始资金为基准（从开始日到年末），末年截至结束日。</p>
-      <p>股票池口径：每个交易日剔除 ST、9/2 开头代码及股价低于 1.3 元的股票后，按总市值从小到大取前 N 只（与 calculate_wpg 一致）。</p>
+      <p>股票池口径：每个交易日剔除 ST、9/2 开头代码、股价低于 1.3 元以及上市不足 120 个交易日的新股后，按总市值从小到大取前 N 只（与 calculate_wpg 一致）。</p>
+      <p>买入限制：所有买入操作（建仓、换仓、回补、加仓）中，若目标股票当日收盘涨停则不成交（主板 10%、创业板/科创板 20%、北交所 30%，按板块与日期判定），资金留待后续交易日再买。</p>
       <p>成交价：调仓/买卖均按当日收盘价；策略4 止盈按“前收 × (1+止盈涨幅)”成交，当日收盘低于止盈价 2% 以上按收盘价回补，否则卖出资金平均加仓当日持仓中收盘涨幅最低的 5 只；买入卖出均计万1佣金 + 万1滑点（单边 0.02%）。</p>
       <p>策略4/策略5/策略6 使用每日股票池（当日市值最低 N 只）作为买入/换入候选；策略5、策略6 卖出后按“买入数量 = 卖出数量”建仓以维持持仓 N 只；策略4 未回补的资金加仓当前持仓中涨幅最低的 5 只；策略7 与策略5 相同，仅买入改为池中未持有的市值最小的等量股票。</p>
     </div>
@@ -157,14 +160,16 @@
     const loadingMask = document.getElementById('loading-mask');
     const errorBox = document.getElementById('error-box');
     const statusText = document.getElementById('data-status');
-    const metaText = document.getElementById('meta-status');
     const resultBody = document.getElementById('result-body');
+    const saveButton = document.getElementById('save-button');
+    const saveStatus = document.getElementById('save-status');
+    let lastResult = null;
 
     const chart = echarts.init(document.getElementById('return-chart'));
     const COLORS = ['#2f6ce5', '#e83123', '#00a000', '#f59e0b', '#8b5cf6', '#0891b2', '#db2777', '#475569'];
 
     const STRATEGY_TIPS = {
-      s1: '策略1 买入持有：\n开始日按市值最低 N 只等权买入，之后不再调仓，一直持有到结束日。',
+      s1: '策略1 持有不动：\n开始日按市值最低 N 只等权买入，之后不再调仓，一直持有到结束日。',
       s1b: '策略1-1 持仓平权：\n与策略1相同的初始买入和 ST 换仓规则（不换股）；\n每隔“调仓天数”个交易日，把现有持仓重新平权一次（卖出超配、买入低配）。',
       s2: '策略2 市值轮动：\n每 N 个交易日收盘后重新取市值最低 N 只（N 由“策略2调仓天数”设置），卖出不再入选的股票，再用卖出资金平权买入新入选的股票。',
       s3: '策略3 每日等权：\n每日收盘后把持仓调整到当日市值最低 N 只的等权组合；\n只做必要交易：掉出池子的全部卖出，仍在池内但权重超标的只卖出超出部分，新进入和低配的用卖出资金补足，避免卖出后原价买回。',
@@ -274,8 +279,9 @@
       errorBox.classList.remove('show');
       loadingMask.classList.add('show');
       runButton.disabled = true;
+      saveButton.disabled = true;
+      saveStatus.textContent = '';
       statusText.textContent = '计算中...';
-      metaText.textContent = '';
 
       const params = new URLSearchParams({
         start_date: startInput.value,
@@ -294,8 +300,10 @@
         }
         renderTable(data);
         renderChart(data);
-        statusText.textContent = `回测完成：${data.start_date} ~ ${data.end_date}，共 ${data.trading_days} 个交易日，股票只数 ${data.n}，策略2/1-1 每 ${data.rebalance_days} 个交易日调仓`;
-        metaText.textContent = `计算耗时 ${(data.elapsed_ms / 1000).toFixed(2)} 秒`;
+        lastResult = data;
+        saveButton.disabled = false;
+        saveStatus.textContent = '';
+        statusText.textContent = `回测完成：${data.start_date} ~ ${data.end_date}，共 ${data.trading_days} 个交易日，股票只数 ${data.n}，策略2/1-1 每 ${data.rebalance_days} 个交易日调仓，本次回测耗时 ${(data.elapsed_ms / 1000).toFixed(2)} 秒`;
       } catch (error) {
         errorBox.textContent = '回测失败：' + error.message;
         errorBox.classList.add('show');
@@ -305,6 +313,29 @@
         runButton.disabled = false;
       }
     }
+
+    saveButton.addEventListener('click', async () => {
+      if (!lastResult) {
+        return;
+      }
+      saveButton.disabled = true;
+      saveStatus.textContent = '保存中...';
+      try {
+        const response = await fetch('/wpg-backtest-save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(lastResult)
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || '保存失败');
+        }
+        saveStatus.textContent = `已保存（${data.id}），可在“回测历史”中对比查看`;
+      } catch (error) {
+        saveStatus.textContent = '保存失败：' + error.message;
+        saveButton.disabled = false;
+      }
+    });
 
     form.addEventListener('submit', runBacktest);
     window.addEventListener('resize', () => chart.resize());

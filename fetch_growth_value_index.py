@@ -5,7 +5,8 @@
 供 web/growth_value.html 成长价值比页面使用。
 
 数据来源：国证指数官网行情接口
-http://hq.cnindex.com.cn/market/market/getIndexDailyDataWithDataFormat
+http://www.cnindex.com.cn/market/market/getIndexDailyDataWithDataFormat
+（原 hq.cnindex.com.cn 域名已停止解析，改用 www 主机，接口路径与返回格式不变）
 """
 import json
 import os
@@ -19,7 +20,7 @@ GROWTH_CODE = '980080'   # 成长100
 VALUE_CODE = '980081'    # 价值100
 
 # 国证指数官网行情接口
-INDEX_DAILY_URL = 'http://hq.cnindex.com.cn/market/market/getIndexDailyDataWithDataFormat'
+INDEX_DAILY_URL = 'http://www.cnindex.com.cn/market/market/getIndexDailyDataWithDataFormat'
 
 # 数据保存路径
 OUT_FILE = 'stocks/growth_value_ratio.json'

@@ -1,0 +1,1317 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+  <meta charset="utf-8">
+  <title>AH 股差价 | 沪港通 - 中银国际 认股证及牛熊证</title>
+  <meta name="viewport" content="width=device-width" />
+  <meta name="description" content="认股证, 认股权证, 牛熊证, 中银国际认股证, 中银国际牛熊证, 中银国际窝轮 ,认股证,牛熊证,窝轮, 认股证发行商, 牛熊证发行商,窝轮发行商, 中资认股证,中资牛熊证,中资窝轮,牛熊证搜寻, 即将到期牛熊证, 新发行牛熊证, 资金流报告, 牛熊证手册, 认股证手册, 强制收回牛熊证, 已收回牛熊证剩馀价值, 发行条款, 上市文件, 认股证,备兑认股证, 认购证, 认沽证, 窝轮, 恒生指数, 恒指, 恒生指数, 恒指, 发行人, 投资,投资策略,股票,股份, 衍生工具,期权,杠杆,杠杆比率,实际杠杆,杠杆,杠杆比率,实际杠杆,杠杆,杠杆比率,实际杠杆,溢价,对冲值, 换股比率,引伸波幅,时间价值,时间值, 成交量,行使价,末日轮,结算价,报价,技术分析,高息票据,庄家,回报,财经, 财务费用" />
+  <meta name="keywords" content="认股证, 认股权证, 牛熊证, 中银国际认股证, 中银国际牛熊证, 中银国际窝轮 ,认股证,牛熊证,窝轮, 认股证发行商, 牛熊证发行商,窝轮发行商, 中资认股证,中资牛熊证,中资窝轮,牛熊证搜寻, 即将到期牛熊证, 新发行牛熊证, 资金流报告, 牛熊证手册, 认股证手册, 强制收回牛熊证, 已收回牛熊证剩馀价值, 发行条款, 上市文件, 认股证,备兑认股证, 认购证, 认沽证, 窝轮, 恒生指数, 恒指, 恒生指数, 恒指, 发行人, 投资,投资策略,股票,股份, 衍生工具,期权,杠杆,杠杆比率,实际杠杆,杠杆,杠杆比率,实际杠杆,杠杆,杠杆比率,实际杠杆,溢价,对冲值, 换股比率,引伸波幅,时间价值,时间值, 成交量,行使价,末日轮,结算价,报价,技术分析,高息票据,庄家,回报,财经, 财务费用" />
+  <link href="/home/images/icon.ico" rel="shortcut icon">
+  <link href="/home/css/master.css" rel="stylesheet" type="text/css" />
+  <link href="/home/css/boci.css" rel="stylesheet" type="text/css" />
+  <link href="/home/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+  <link href="/home/css/bootstrap-theme.min.css" rel="stylesheet" type="text/css" />
+  <link href="/home/css/jquery-ui.css" rel="stylesheet" type="text/css" />
+  <script type="text/javascript" src="/home/js/jquery.js"></script>
+  <script type="text/javascript" src="/home/js/wechat.share.js"></script>
+  <script type="text/javascript" src="/home/js/general.js"></script>
+
+  <script type="text/javascript" src="/home/js/jquery-migrate.min.js"></script>
+  <script type="text/javascript" src="/home/js/bootstrap.min.js"></script>
+  <script type="text/javascript" src="/home/js/jquery.pager.js"></script>
+  <script type="text/javascript" src="/home/js/jquery-ui.min.js"></script>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-169813057-1"></script>
+  <script>
+	window.dataLayer = window.dataLayer || [];
+	function gtag(){dataLayer.push(arguments);}
+	gtag('js', new Date());
+
+	gtag('config', 'UA-169813057-1');
+  </script>
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JYGL8EL406"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+ 
+  gtag('config', 'G-JYGL8EL406');
+</script>
+ 
+<script>
+window.addEventListener("load", function(event) {
+  setTimeout(function(){
+      gtag('event', 'page_stay', {
+                                             'event_category': '30s',
+                 });       
+  },30000)
+});
+</script>
+
+  <script>
+var lang = "sc";
+$(document).ready(function() {
+	$("#topmenu_ah").addClass("current");$("#desc").val("0");
+ 
+/*
+
+if ($('body').height()<1624 && $('body').width() == 768){
+  $('body').css('height','1660');
+}
+*/
+ 
+function checkWidth(){
+      var width = $(window).width();
+      if ( width > 1120){
+          return "desktop";
+      }else if (width >767 && width < 1120){
+          return "ipad";
+      }else if (width <768){
+          return "mobile";
+      }
+  }
+
+
+  var mobileMenu = {
+      init: function(){
+          this.click();
+          this.toggle();
+          this.close();
+      },
+      click: function(){
+          if (checkWidth() == "mobile"){
+          $("#menu .topmenu>ul>li>a").on('click', function(){
+              $(this).next().slideToggle();
+              $("#menu .topmenu>ul>li>a").not(this).next().slideUp();
+          })}
+      },
+      toggle: function(){
+          $('header .menu_icon').on("click", function(){
+              $("#menu").css('right',0);
+              $('.black_over').fadeIn();
+          });
+      },
+      close: function(){
+          $(".black_over").on('touchmove', function(e){
+              e.preventDefault();
+          });
+          $('.black_over').on('click', function(){
+              $(this).fadeOut();
+              $("#menu").css('right','');
+          })
+      }
+  }
+  mobileMenu.init();
+
+
+
+	$('td:contains("没有相关资料")').css('background-color', '#f8f8f8');
+		
+	var w_height = $(document).height() -129;
+	$('.cover').css('height', w_height + 'px');
+  
+	$('[data-toggle="tooltip"]').tooltip();
+	$("#topmenu_education,#topmenu_market, #topmenu_warrant, #topmenu_cbbc, #topmenu_underlying, #topmenu_ah, #topmenu_commentary, #topmenu_video, #topmenu_about, #topmenu_hkexdoc").parent().hover(
+		function() {
+		$(".cover").show();
+		},
+		function() {
+		$(".cover").hide();
+		}
+	);
+  
+	$("#header .m_menu ul li").click(function() {
+		$(this).toggleClass("current");
+		$("#header .m_menu ul li").not(this).removeClass("current");
+	});
+	$("#header .menu_icon").click(function() {
+		$("#header .m_menu").slideToggle()
+	});
+  });
+  
+function changeLanguage(lang) {
+	var res = window.location.href;
+		if (lang == "sc") {
+			res = res.replace("/en/","/sc/");
+			res = res.replace("/tc/","/sc/");
+		}
+		else if (lang == "en") {
+			res = res.replace("/tc/","/en/");
+			res = res.replace("/sc/","/en/");
+		}
+		else {
+			res = res.replace("/en/","/tc/");
+			res = res.replace("/sc/","/tc/");
+		}
+		
+		window.location.href = res;
+}
+  </script>
+<script>
+function setCookie(name, value, expires) {
+var cookie = name + "=" + value + "; path=/; domain=." + location.hostname.replace(/^www\./i, "");
+if (typeof expires !== "undefined") {
+var now = new Date();
+now.setTime(now.getTime() + expires * 24 * 60 * 60 * 1000);
+cookie += "; expires=" + now.toUTCString();
+}
+document.cookie = cookie;
+}
+ 
+function getCookie(name) {
+var cookies = document.cookie.split(";"),
+toReturn;
+for (var i = 0; i < cookies.length; i++) {
+var cookie = cookies[i].trim();
+if (cookie.indexOf(name + "=") === 0) {
+toReturn = cookie.substring((name + "=").length, cookie.length);
+}
+}
+return toReturn;
+}
+ 
+(function () {
+var pageviewCount = getCookie("pageviewCount");
+if (typeof pageviewCount === "undefined") {
+pageviewCount = 1;
+} else {
+pageviewCount++;
+}
+setCookie("pageviewCount", pageviewCount, 30);
+})();
+</script>
+ 
+<script>
+var cookieArr = document.cookie.split(";");
+for (var i = 0; i < cookieArr.length; i++) {
+var cookiePair = cookieArr[i].split("=");
+if (name == cookiePair[0].trim()) {
+decodeURIComponent(cookiePair[1]);
+}
+}
+var pageviewCount = getCookie("pageviewCount");
+if (pageviewCount == 4) {
+gtag('event', "view_3_page_more");
+}
+</script>
+</head>
+<body class="sc">
+<script>
+$(document).ready(function() {
+    $("#mobilesearchbox").keyup(function(e) {
+        var scode = $.trim($("#mobilesearchbox").val());
+        if (e.keyCode == 13 && scode != "") {
+            gokeymobilesearch();
+        }
+    });
+
+    $("#mobilesearchbox").click(function() {
+        $("#mobilesearchbox").val("");
+    });
+});
+</script>
+
+    <div class="black_over"></div>
+    <header>
+        <div style="background:#fff">
+        <div class="n_container n_row space_between flex_top header_top">
+            <a href="/sc/" class="logo"><img src="/home/images/logo.png" alt="中银国际" height="44px" /></a>
+            <div class="header_info clearboth">
+                <div class="lang_select flr">
+                    <a  onclick="changeLanguage('tc')" >繁体</a>
+                    <a  onclick="changeLanguage('sc')"class="active"> 简体</a>
+                    <a  onclick="changeLanguage('en')">ENG</a>
+                </div>
+                <div class="hot_line flr">
+                    窝轮热线: &nbsp;&nbsp;+852 3988 6909
+                </div>
+            </div>
+            <a class="menu_icon show"></a>
+        </div>
+        </div>
+        <div class="company_line"></div>
+        <div id="menu">
+
+<div class="input_text show">
+        <input type="text" id="mobilesearchbox" placeholder="搜寻股证编号">
+        <a class="submit" onclick="gokeymobilesearch()"></a>
+        <span class="clearfix"></span>
+      </div>
+            <div class="n_container topmenu">
+                <ul>
+                    <li><a id="topmenu_index" class="home" href="/sc/index">主页</a></li>
+                    <li><a id="topmenu_market">重要数据</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/market/warrant-mflow">五大认股证资金流</a></li>
+                                <li><a href="/sc/market/cbbc-mflow" >五大牛熊证资金流</a></li>
+<!--                                 <li><a href="/sc/cbbc/cbbc-hsi-os" >恒指牛熊证街货分布图</a></li>
+                                <li><a href="/sc/cbbc/cbbc-stock-os" >个股牛熊证街货分布图</a></li>
+                                <li><a href="/sc/cbbc/cbbc-hsce-os" >国指牛熊证街货分布图</a></li> -->
+                                <li><a href="/sc/cbbc/cbbc-stock-os-overview" class="new_page">牛熊证街货分布图</a></li>
+                                <li><a href="/sc/ah/stock-connect">综合沪深港通(南下)资金</a></li>
+                                <li><a href="/sc/market/result-calendar" >业绩公布期</a></li>
+                                <li><a href="/sc/market/top20" class="new_page">港股二十大</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                    <li><a href="/sc/commentary/highlight" id="topmenu_cnews">精选文章</a>
+                        <!-- 
+                        <a id="topmenu_commentary">焦点资讯</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/commentary/market-focus">即市短评</a></li>
+                                <li><a href="/sc/commentary/highlight">精选文章</a></li>
+                                <li><a href="/sc/commentary/weekly-commentary">每周评论</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div> -->
+                    </li>
+                    <li><a id="topmenu_warrant">认股证</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/warrant/warrant-search">认股证搜寻</a></li>
+                                <li><a href="/sc/warrant/warrant-basic-indicator">认股证速查</a></li>
+                                <li><a href="/sc/warrant/warrant-settlement">认股证结算价</a></li>
+                                <li><a href="/sc/warrant/warrant-moneyflow">认股证资金流报告</a></li>
+                                <li><a href="/sc/warrant/warrant-indicator">条款及数据</a></li>
+                                <li><a href="/sc/warrant/warrant-chart">价格图表</a></li>
+                                <li><a href="/sc/warrant/warrant-calculator">计算机</a></li>
+                                <li><a href="/sc/warrant/warrant-outstanding">街货量数据及图表</a></li>
+                                <li><a href="/sc/warrant/warrant-iv-chart">引伸波幅数据及图表</a></li>
+                                <li><a href="/sc/warrant/warrant-compare">认股证比较</a></li>
+                                <li><a href="/sc/warrant/warrant-announcement">上市文件</a></li>
+                                <li class="market_menu"><a href="/sc/warrant/cpratio">市场资讯及统计</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                    <li><a id="topmenu_cbbc">牛熊证</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/cbbc/cbbc-search">牛熊证搜寻</a></li>
+                                <li><a href="/sc/cbbc/cbbc-basic-indicator">牛熊证速查</a></li>
+                                <li><a href="/sc/cbbc/cbbc-stock-os-overview" class="new_page">牛熊证街货分布图</a></li>
+                               <!--  <li style="display:none"><a href="/sc/cbbc/cbbc-hsi-os">恒指牛熊证街货分布图</a></li> -->
+                                <li style="display:none"><a href="/sc/cbbc/cbbc-stock-os" >个股牛熊证街货分布图</a></li>
+                                <li style="display:none"><a href="/sc/cbbc/cbbc-hsce-os" >国指牛熊证街货分布图</a></li>
+                                <li><a href="/sc/cbbc/cbbc-moneyflow">牛熊证资金流报告</a></li>
+                                <li><a href="/sc/cbbc/cbbc-newlist">即将上市的中银国际牛熊证</a></li>
+                                <li><a href="/sc/cbbc/cbbc-residual-value">牛熊证剩馀价值</a></li>
+                                <li><a href="/sc/cbbc/cbbc-settlement">牛熊证结算价</a></li>
+                                <li><a href="/sc/cbbc/rv-cal">剩馀价值计算机</a></li>
+                                <li><a href="/sc/cbbc/cbbc-indicator">条款及数据</a></li>
+                                <li><a href="/sc/cbbc/cbbc-chart">价格图表</a></li>
+                                <li><a href="/sc/cbbc/cbbc-calculator">计算机</a></li>
+                                <li><a href="/sc/cbbc/cbbc-outstanding">街货量数据及图表</a></li>
+                                <li><a href="/sc/cbbc/cbbc-compare">牛熊证比较</a></li>
+                                <li><a href="/sc/cbbc/cbbc-announcement">上市文件</a></li>
+                                <li><a href="/sc/cbbc/cbbc-settlement-data" class="new_page">牛熊證收回數據</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                    <!-- <li><a id="topmenu_inline">界内证</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/inline/inline-search">界内证搜寻</a></li>
+                                <li><a href="/sc/inline/inline-calculator">界内证计算机</a></li>
+                                <li><a href="/sc/inline/inline-tutorial">界内证教室</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li> -->
+                    <li><a id="topmenu_education">轮证教学</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/education/warrant-tutorial" >窝轮教室</a></li>
+                                <li><a href="/sc/education/cbbc-tutorial" >牛熊证教室</a></li>
+                                <li><a href="/home/hkexdoc/ch/Others/boci/pdf/faq_c.pdf" target="_blank">常问问题</a></li>
+								<li><a href="/home/hkexdoc/ch/Others/boci/pdf/principles_c.pdf" target="_blank">业界准则</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                    <li><a id="topmenu_ah">沪深港通</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/ah/stock-connect" >综合沪深港通(南下)资金</a></li>
+                                <li><a href="/sc/ah/hdata">港股通股票</a></li>
+                                <li><a href="/sc/ah/adata">沪股通股票</a></li>
+                                <li><a href="/sc/ah/szdata" >深股通股票</a></li>
+                                <li><a href="/sc/ah/ah">AH 股差价</a></li>
+                                <li><a href="/sc/ah/top10-turnover" class="new_page">港股通十大成交资金流</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                    <li><a id="topmenu_underlying">相关资产资料</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/underlying/underlying-info">相关资产图表</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                    <li><a id="topmenu_about">中银国际简介</a>
+                        <div>
+                            <ul>
+                                <li><a href="http://www.bocigroup.com/Web/Inner/inner/57?page=0" target="_blank">有关中银国际</a></li>
+                                <li><a href="/sc/about/contact">联络我们</a></li>
+                                <li><a href="/sc/about/help">技术支援</a></li>
+                                <li><a href="/sc/about/sitemap">网站指南</a></li>
+                                <li><a href="/sc/about/privacy">私隐条款</a></li>
+                                <li><a href="/sc/about/disclaimer">免责声明</a></li>
+                                <li><a href="/sc/about/financial-report">中银国际财务报表</a></li>
+                                <li><a href="https://www.bocigroup.com/web/Inner/InnerDetail/3914" target="_blank">重要提示</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                    <li><a id="topmenu_hkexdoc">结构性产品文件展示</a>
+                        <div>
+                            <ul>
+                                <li><a href="/sc/hkexdoc/announcement">认股证文件及公告</a></li>
+                                <li><a href="/sc/hkexdoc/cbbc-announcement">牛熊证文件及公告</a></li>
+                                <li><a href="/home/hkexdoc/consent_letter.pdf" target="_blank">核数师发出的同意函</a></li>
+                                <li><a href="/home/hkexdoc/deed_poll.pdf" target="_blank">平边契据方式签立的文据</a></li>
+                                <span class="clearfix"></span>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="langs show">
+        <a href="javascript:changeLanguage('tc');" >繁体</a><a href="javascript:changeLanguage('sc');" class="active">简体</a><a href="javascript:changeLanguage('en');">ENG</a>
+      </div>
+        </div>
+    </header>
+
+
+    <style>
+        @media only screen and (min-width: 768px) {
+            #menu .topmenu>ul>li>a {
+                padding: 0 26px !important;
+            }
+        }
+    
+        @media only screen and (min-width: 768px) and (max-width: 1500px) {
+            #menu .topmenu>ul>li>a {
+                padding: 0 20px !important;
+            }
+    
+        }
+    </style> 
+  <!--content-->
+<script>
+$(document).ready(function() {
+    $("#mobile_submenu").change(function() {
+        $("#mobile_submenu option:selected").each(function() {
+            window.location.href = $(this).val();
+        });
+    });
+	
+	$('#order').change(function() {
+		$('#searchform').submit();
+	});
+	
+	$('#desc').change(function() {
+		$('#searchform').submit();
+	});
+});
+</script>
+  <div id="content" class="ah">
+    <div class="wrapper">
+      <div class="path">当前位置：&nbsp;&nbsp;首页 &nbsp;> &nbsp;沪深港通 &nbsp;> &nbsp;AH 股差价</div>
+      <h1 class="head_title"><span>AH 股差价</span> </h1>
+      <!--div class="w_line"></div-->
+        <div class="show mobile_submenu">
+            <select id="mobile_submenu">
+				<option value="/sc/ah/stock-connect">综合沪深通(南下)资金</option>
+				<option value="/sc/ah/ah" selected>AH 股差价</option>
+				<option value="/sc/ah/hdata">港股通股票</option>
+				<option value="/sc/ah/adata">沪股通股票</option>
+				<option value="/sc/ah/szdata">深股通股票</option>
+            </select>
+        </div>
+        <div class="submenu hide2">
+            <ul>
+                <li><a href="/sc/ah/stock-connect">综合沪深通(南下)资金</a></li>
+                <li><a href="javascript:void(0);" class="active">AH 股差价</a></li>
+                <li><a href="/sc/ah/hdata">港股通股票</a></li>
+                <li><a href="/sc/ah/adata">沪股通股票</a></li>
+                <li><a href="/sc/ah/szdata">深股通股票</a></li>
+            </ul>
+        </div>
+
+      <div class="input_container2">
+		  <form id="searchform" name="searchform" method="post">
+		  <input type="hidden" name="hash" value="rHIDSnnVgF/Jldq5L8P6B8BilkF/OlUG5nRKmhOcpZM=">
+          <div class="input-group" data-toggle="tooltip" data-placement="right" title="" data-original-title="选择搜寻结果的排列次序">
+              <span class="input-group-addon ">排列次序</span>
+              <select id="order" name="order" type="text" class="form-control">
+				  <option value="a.code">相关资产</option><option value="last">H股价格</option><option value="alast">A股价格</option><option value="premium" selected="selected">H股对A股溢价</option>
+              </select>
+              <span class="input-group-addon no_border "></span>
+              <select id="desc" name="desc" type="text" class="form-control no_left_border">
+                  <option value="1">高至低</option>
+                  <option value="0">低至高</option>
+              </select>
+          </div>
+		  </form>
+          <div class="timer">A股最後更新时间 : 17/12/2026 </div>
+		  <span class="clearfix"></span>
+      </div>
+
+      <table class="chart_table type5">
+          <thead>
+              <tr>
+                  <td>相关资产</td>
+                  <td>H股股价 
+                      <br>(港元)</td>
+                  <td class="hide2">价格变化 
+                      <br>(%)</td>
+                  <td>A股股价 
+                      <br>(人民币)</td>
+                  <td class="hide2">价格变化
+                      <br>(%)</td>
+                  <td>A股对H股溢价
+                      <br>(%)</td>
+                  <td>中银精选</td>
+              </tr>
+          </thead>
+          <tbody>
+			  <tr>
+                <td>(01108)<br>凯盛新能源  </td>
+                <td>1.500</td>
+                <td class="hide2"><span class="red">-0.33</span></td>
+                <td>5.770</td>
+                <td class="hide2"><span class="red">-0.52</span></td>
+                <td>-77.76</td>
+                <td></td>
+              </tr><tr>
+                <td>(00187)<br>京城机电股份</td>
+                <td>2.080</td>
+                <td class="hide2"><span class="green">2.21</span></td>
+                <td>7.710</td>
+                <td class="hide2"><span class="green">6.20</span></td>
+                <td>-76.92</td>
+                <td></td>
+              </tr><tr>
+                <td>(00553)<br>南京熊猫电子股份</td>
+                <td>2.675</td>
+                <td class="hide2"><span class="green">1.71</span></td>
+                <td>9.330</td>
+                <td class="hide2"><span class="green">2.87</span></td>
+                <td>-75.47</td>
+                <td></td>
+              </tr><tr>
+                <td>(01033)<br>中石化油服</td>
+                <td>0.580</td>
+                <td class="hide2"><span class="green">0.87</span></td>
+                <td>1.930</td>
+                <td class="hide2"><span class="red">-0.52</span></td>
+                <td>-74.29</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02727">(02727)<br>上海电气</a></td>
+                <td>2.045</td>
+                <td class="hide2"><span class="red">-0.49</span></td>
+                <td>6.170</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>-71.64</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/16999">16999</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/06869">(06869)<br>长飞光纤光缆</a></td>
+                <td>88.45</td>
+                <td class="hide2"><span class="green">3.33</span></td>
+                <td>260.15</td>
+                <td class="hide2"><span class="green">2.22</span></td>
+                <td>-70.91</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/20111">20111</a></td>
+              </tr><tr>
+                <td>(01375)<br>中州证券</td>
+                <td>1.280</td>
+                <td class="hide2"><span class="red">-0.39</span></td>
+                <td>3.530</td>
+                <td class="hide2"><span class="red">-0.84</span></td>
+                <td>-68.97</td>
+                <td></td>
+              </tr><tr>
+                <td>(02866)<br>中远海发</td>
+                <td>0.850</td>
+                <td class="hide2"><span class="red">-0.58</span></td>
+                <td>2.280</td>
+                <td class="hide2"><span class="red">-1.30</span></td>
+                <td>-68.1</td>
+                <td></td>
+              </tr><tr>
+                <td>(02068)<br>中铝国际工程  </td>
+                <td>1.410</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>3.770</td>
+                <td class="hide2"><span class="red">-0.26</span></td>
+                <td>-68</td>
+                <td></td>
+              </tr><tr>
+                <td>(00588)<br>北京北辰实业股份</td>
+                <td>0.535</td>
+                <td class="hide2"><span class="green">0.94</span></td>
+                <td>1.390</td>
+                <td class="hide2"><span class="red">-0.71</span></td>
+                <td>-67.07</td>
+                <td></td>
+              </tr><tr>
+                <td>(00338)<br>上海石油化工股份</td>
+                <td>1.155</td>
+                <td class="hide2"><span class="red">-0.43</span></td>
+                <td>2.780</td>
+                <td class="hide2"><span class="red">-0.71</span></td>
+                <td>-64.45</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00981">(00981)<br>中芯国际</a></td>
+                <td>50.10</td>
+                <td class="hide2"><span class="green">0.24</span></td>
+                <td>119.25</td>
+                <td class="hide2"><span class="red">-0.39</span></td>
+                <td>-64.05</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/18993">18993</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02238">(02238)<br>广汽集团</a></td>
+                <td>1.850</td>
+                <td class="hide2"><span class="green">0.82</span></td>
+                <td>4.280</td>
+                <td class="hide2"><span class="red">-0.93</span></td>
+                <td>-63.02</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/06066">(06066)<br>中信建投证券</a></td>
+                <td>9.240</td>
+                <td class="hide2"><span class="green">0.87</span></td>
+                <td>21.17</td>
+                <td class="hide2"><span class="red">-0.38</span></td>
+                <td>-62.65</td>
+                <td></td>
+              </tr><tr>
+                <td>(01635)<br>大众公用</td>
+                <td>1.595</td>
+                <td class="hide2"><span class="green">0.31</span></td>
+                <td>3.630</td>
+                <td class="hide2"><span class="red">-1.09</span></td>
+                <td>-62.4</td>
+                <td></td>
+              </tr><tr>
+                <td>(06178)<br>光大证券</td>
+                <td>5.905</td>
+                <td class="hide2"><span class="green">0.51</span></td>
+                <td>13.19</td>
+                <td class="hide2"><span class="green">0.15</span></td>
+                <td>-61.69</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01800">(01800)<br>中国交通建设</a></td>
+                <td>2.980</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>6.420</td>
+                <td class="hide2"><span class="green">0.31</span></td>
+                <td>-60.28</td>
+                <td></td>
+              </tr><tr>
+                <td>(01528)<br>红星美凯龙</td>
+                <td>0.810</td>
+                <td class="hide2"><span class="red">-1.22</span></td>
+                <td>1.730</td>
+                <td class="hide2"><span class="red">-1.14</span></td>
+                <td>-59.94</td>
+                <td></td>
+              </tr><tr>
+                <td>(00317)<br>中船防务</td>
+                <td>11.37</td>
+                <td class="hide2"><span class="red">-0.87</span></td>
+                <td>24.17</td>
+                <td class="hide2"><span class="red">-0.12</span></td>
+                <td>-59.75</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02333">(02333)<br>长城汽车</a></td>
+                <td>5.695</td>
+                <td class="hide2"><span class="red">-2.82</span></td>
+                <td>12.05</td>
+                <td class="hide2"><span class="red">-2.59</span></td>
+                <td>-59.56</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/15024">15024</a></td>
+              </tr><tr>
+                <td>(02009)<br>金隅集团</td>
+                <td>0.580</td>
+                <td class="hide2"><span class="red">-0.85</span></td>
+                <td>1.220</td>
+                <td class="hide2"><span class="green">0.83</span></td>
+                <td>-59.32</td>
+                <td></td>
+              </tr><tr>
+                <td>(02880)<br>辽港股份</td>
+                <td>0.680</td>
+                <td class="hide2"><span class="red">-0.73</span></td>
+                <td>1.420</td>
+                <td class="hide2"><span class="red">-0.70</span></td>
+                <td>-59.03</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01618">(01618)<br>中国中冶</a></td>
+                <td>1.280</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>2.530</td>
+                <td class="hide2"><span class="green">0.40</span></td>
+                <td>-56.71</td>
+                <td></td>
+              </tr><tr>
+                <td>(00323)<br>马鞍山钢铁股份</td>
+                <td>1.040</td>
+                <td class="hide2"><span class="red">-1.89</span></td>
+                <td>1.990</td>
+                <td class="hide2"><span class="red">-1.00</span></td>
+                <td>-55.28</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01055">(01055)<br>中国南方航空股份</a></td>
+                <td>2.785</td>
+                <td class="hide2"><span class="red">-2.79</span></td>
+                <td>5.040</td>
+                <td class="hide2"><span class="red">-0.40</span></td>
+                <td>-52.72</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02883">(02883)<br>中海油田服务</a></td>
+                <td>6.910</td>
+                <td class="hide2"><span class="red">-0.22</span></td>
+                <td>12.49</td>
+                <td class="hide2"><span class="red">-0.08</span></td>
+                <td>-52.66</td>
+                <td></td>
+              </tr><tr>
+                <td>(06865)<br>福莱特玻璃</td>
+                <td>4.450</td>
+                <td class="hide2"><span class="red">-1.87</span></td>
+                <td>8.040</td>
+                <td class="hide2"><span class="red">-1.59</span></td>
+                <td>-52.64</td>
+                <td></td>
+              </tr><tr>
+                <td>(00038)<br>第一拖拉机股份</td>
+                <td>7.730</td>
+                <td class="hide2"><span class="green">2.11</span></td>
+                <td>13.82</td>
+                <td class="hide2"><span class="red">-0.22</span></td>
+                <td>-52.14</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00991">(00991)<br>大唐发电</a></td>
+                <td>2.460</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>4.330</td>
+                <td class="hide2"><span class="red">-0.69</span></td>
+                <td>-51.39</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00753">(00753)<br>中国国航</a></td>
+                <td>3.580</td>
+                <td class="hide2"><span class="red">-4.15</span></td>
+                <td>6.230</td>
+                <td class="hide2"><span class="red">-0.48</span></td>
+                <td>-50.83</td>
+                <td></td>
+              </tr><tr>
+                <td>(03969)<br>中国铁路通信  </td>
+                <td>2.955</td>
+                <td class="hide2"><span class="red">-0.17</span></td>
+                <td>5.140</td>
+                <td class="hide2"><span class="red">-1.34</span></td>
+                <td>-50.81</td>
+                <td></td>
+              </tr><tr>
+                <td>(00811)<br>新华文轩</td>
+                <td>8.590</td>
+                <td class="hide2"><span class="red">-0.17</span></td>
+                <td>14.71</td>
+                <td class="hide2"><span class="red">-0.27</span></td>
+                <td>-50.03</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/06881">(06881)<br>中国银河</a></td>
+                <td>6.500</td>
+                <td class="hide2"><span class="green">1.25</span></td>
+                <td>10.86</td>
+                <td class="hide2"><span class="red">-0.82</span></td>
+                <td>-48.79</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/03898">(03898)<br>时代电气</a></td>
+                <td>30.28</td>
+                <td class="hide2"><span class="green">2.44</span></td>
+                <td>47.89</td>
+                <td class="hide2"><span class="green">0.59</span></td>
+                <td>-45.9</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02628">(02628)<br>中国人寿</a></td>
+                <td>21.86</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>34.42</td>
+                <td class="hide2"><span class="red">-0.29</span></td>
+                <td>-45.66</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/20407">20407</a></td>
+              </tr><tr>
+                <td>(03958)<br>东方证券</td>
+                <td>4.935</td>
+                <td class="hide2"><span class="red">-0.50</span></td>
+                <td>7.740</td>
+                <td class="hide2"><span class="green">0.13</span></td>
+                <td>-45.44</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01186">(01186)<br>中国铁建</a></td>
+                <td>3.855</td>
+                <td class="hide2"><span class="red">-1.03</span></td>
+                <td>6.030</td>
+                <td class="hide2"><span class="red">-0.17</span></td>
+                <td>-45.3</td>
+                <td></td>
+              </tr><tr>
+                <td>(00874)<br>白云山</td>
+                <td>12.31</td>
+                <td class="hide2"><span class="red">-0.97</span></td>
+                <td>19.24</td>
+                <td class="hide2"><span class="red">-1.08</span></td>
+                <td>-45.26</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01336">(01336)<br>新华人寿保险  </a></td>
+                <td>34.04</td>
+                <td class="hide2"><span class="green">2.16</span></td>
+                <td>52.39</td>
+                <td class="hide2"><span class="green">1.28</span></td>
+                <td>-44.41</td>
+                <td></td>
+              </tr><tr>
+                <td>(01053)<br>重庆钢铁股份</td>
+                <td>0.690</td>
+                <td class="hide2"><span class="red">-0.72</span></td>
+                <td>1.060</td>
+                <td class="hide2"><span class="red">-0.93</span></td>
+                <td>-44.3</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00358">(00358)<br>江西铜业股份</a></td>
+                <td>19.46</td>
+                <td class="hide2"><span class="green">1.57</span></td>
+                <td>29.81</td>
+                <td class="hide2"><span class="green">0.95</span></td>
+                <td>-44.14</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/19042">19042</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01171">(01171)<br>兖矿能源集团  </a></td>
+                <td>11.78</td>
+                <td class="hide2"><span class="red">-1.17</span></td>
+                <td>18.04</td>
+                <td class="hide2"><span class="red">-0.50</span></td>
+                <td>-44.13</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00390">(00390)<br>中国中铁</a></td>
+                <td>2.895</td>
+                <td class="hide2"><span class="red">-0.34</span></td>
+                <td>4.370</td>
+                <td class="hide2"><span class="red">-0.46</span></td>
+                <td>-43.32</td>
+                <td></td>
+              </tr><tr>
+                <td>(00598)<br>中国外运</td>
+                <td>4.765</td>
+                <td class="hide2"><span class="red">-0.63</span></td>
+                <td>7.190</td>
+                <td class="hide2"><span class="red">-2.18</span></td>
+                <td>-43.29</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02607">(02607)<br>上海医药</a></td>
+                <td>10.60</td>
+                <td class="hide2"><span class="red">-1.58</span></td>
+                <td>15.98</td>
+                <td class="hide2"><span class="red">-1.36</span></td>
+                <td>-43.24</td>
+                <td></td>
+              </tr><tr>
+                <td>(00525)<br>广深铁路股份</td>
+                <td>2.110</td>
+                <td class="hide2"><span class="red">-0.94</span></td>
+                <td>3.170</td>
+                <td class="hide2"><span class="red">-1.86</span></td>
+                <td>-43.05</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01787">(01787)<br>山东黄金</a></td>
+                <td>17.27</td>
+                <td class="hide2"><span class="green">1.05</span></td>
+                <td>25.39</td>
+                <td class="hide2"><span class="green">2.38</span></td>
+                <td>-41.8</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/19390">19390</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00670">(00670)<br>中国东方航空股份</a></td>
+                <td>2.505</td>
+                <td class="hide2"><span class="red">-2.15</span></td>
+                <td>3.550</td>
+                <td class="hide2"><span class="red">-1.11</span></td>
+                <td>-39.62</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01072">(01072)<br>东方电气</a></td>
+                <td>14.48</td>
+                <td class="hide2"><span class="red">-1.90</span></td>
+                <td>20.45</td>
+                <td class="hide2"><span class="red">-0.49</span></td>
+                <td>-39.42</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01339">(01339)<br>中国人民保险集团</a></td>
+                <td>4.930</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>6.960</td>
+                <td class="hide2"><span class="red">-0.57</span></td>
+                <td>-39.39</td>
+                <td></td>
+              </tr><tr>
+                <td>(01065)<br>天津创业环保股份</td>
+                <td>3.940</td>
+                <td class="hide2"><span class="red">-0.13</span></td>
+                <td>5.530</td>
+                <td class="hide2"><span class="red">-0.72</span></td>
+                <td>-39.04</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00883">(00883)<br>中国海洋石油</a></td>
+                <td>21.36</td>
+                <td class="hide2"><span class="green">0.19</span></td>
+                <td>29.79</td>
+                <td class="hide2"><span class="green">1.19</span></td>
+                <td>-38.65</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/20042">20042</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02196">(02196)<br>上海复星医药  </a></td>
+                <td>15.50</td>
+                <td class="hide2"><span class="red">-1.84</span></td>
+                <td>21.10</td>
+                <td class="hide2"><span class="red">-0.94</span></td>
+                <td>-37.15</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/06099">(06099)<br>招商证券</a></td>
+                <td>11.29</td>
+                <td class="hide2"><span class="green">0.27</span></td>
+                <td>15.26</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>-36.7</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01898">(01898)<br>中煤能源</a></td>
+                <td>10.47</td>
+                <td class="hide2"><span class="red">-0.66</span></td>
+                <td>14.10</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>-36.46</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00941">(00941)<br>中国移动</a></td>
+                <td>77.35</td>
+                <td class="hide2"><span class="red">-0.45</span></td>
+                <td>103.14</td>
+                <td class="hide2"><span class="red">-0.68</span></td>
+                <td>-35.83</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/20084">20084</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02611">(02611)<br>国泰海通</a></td>
+                <td>11.32</td>
+                <td class="hide2"><span class="green">0.44</span></td>
+                <td>14.97</td>
+                <td class="hide2"><span class="red">-0.20</span></td>
+                <td>-35.3</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00857">(00857)<br>中国石油股份</a></td>
+                <td>9.160</td>
+                <td class="hide2"><span class="green">0.77</span></td>
+                <td>12.10</td>
+                <td class="hide2"><span class="red">-0.08</span></td>
+                <td>-35.23</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/23692">23692</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02600">(02600)<br>中国铝业</a></td>
+                <td>5.925</td>
+                <td class="hide2"><span class="green">0.42</span></td>
+                <td>7.780</td>
+                <td class="hide2"><span class="green">0.13</span></td>
+                <td>-34.84</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/19979">19979</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00168">(00168)<br>青岛啤酒股份</a></td>
+                <td>43.48</td>
+                <td class="hide2"><span class="green">0.28</span></td>
+                <td>57.04</td>
+                <td class="hide2"><span class="red">-1.20</span></td>
+                <td>-34.78</td>
+                <td></td>
+              </tr><tr>
+                <td>(03369)<br>秦港股份</td>
+                <td>2.625</td>
+                <td class="hide2"><span class="green">0.57</span></td>
+                <td>3.440</td>
+                <td class="hide2"><span class="red">-0.86</span></td>
+                <td>-34.71</td>
+                <td></td>
+              </tr><tr>
+                <td>(00107)<br>四川成渝高速公路</td>
+                <td>5.195</td>
+                <td class="hide2"><span class="green">0.78</span></td>
+                <td>6.790</td>
+                <td class="hide2"><span class="red">-0.59</span></td>
+                <td>-34.54</td>
+                <td></td>
+              </tr><tr>
+                <td>(06198)<br>青岛港国际  </td>
+                <td>8.150</td>
+                <td class="hide2"><span class="green">0.74</span></td>
+                <td>10.65</td>
+                <td class="hide2"><span class="green">0.28</span></td>
+                <td>-34.52</td>
+                <td></td>
+              </tr><tr>
+                <td>(00177)<br>江苏宁沪高速公路</td>
+                <td>10.78</td>
+                <td class="hide2"><span class="green">0.09</span></td>
+                <td>14.01</td>
+                <td class="hide2"><span class="red">-0.92</span></td>
+                <td>-34.16</td>
+                <td></td>
+              </tr><tr>
+                <td>(01330)<br>绿色动力环保</td>
+                <td>6.340</td>
+                <td class="hide2"><span class="red">-0.86</span></td>
+                <td>8.210</td>
+                <td class="hide2"><span class="red">-0.12</span></td>
+                <td>-33.93</td>
+                <td></td>
+              </tr><tr>
+                <td>(00995)<br>安徽皖通高速公路</td>
+                <td>14.10</td>
+                <td class="hide2"><span class="green">1.22</span></td>
+                <td>17.83</td>
+                <td class="hide2"><span class="red">-0.78</span></td>
+                <td>-32.34</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00386">(00386)<br>中国石油化工股份</a></td>
+                <td>4.455</td>
+                <td class="hide2"><span class="green">0.34</span></td>
+                <td>5.600</td>
+                <td class="hide2"><span class="red">-0.71</span></td>
+                <td>-31.93</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/13001">13001</a></td>
+              </tr><tr>
+                <td>(00564)<br>中创智领</td>
+                <td>12.67</td>
+                <td class="hide2"><span class="red">-2.09</span></td>
+                <td>15.79</td>
+                <td class="hide2"><span class="red">-6.40</span></td>
+                <td>-31.34</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/06030">(06030)<br>中信证券</a></td>
+                <td>20.30</td>
+                <td class="hide2"><span class="green">0.50</span></td>
+                <td>25.19</td>
+                <td class="hide2"><span class="red">-0.04</span></td>
+                <td>-31.05</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/16386">16386</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00902">(00902)<br>华能国际电力股份</a></td>
+                <td>6.090</td>
+                <td class="hide2"><span class="red">-0.81</span></td>
+                <td>7.490</td>
+                <td class="hide2"><span class="red">-1.71</span></td>
+                <td>-30.43</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/17847">17847</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/06886">(06886)<br>华泰证券  </a></td>
+                <td>13.65</td>
+                <td class="hide2"><span class="green">0.81</span></td>
+                <td>16.78</td>
+                <td class="hide2"><span class="green">0.12</span></td>
+                <td>-30.4</td>
+                <td></td>
+              </tr><tr>
+                <td>(00548)<br>深圳高速公路股份</td>
+                <td>6.890</td>
+                <td class="hide2"><span class="green">0.29</span></td>
+                <td>8.460</td>
+                <td class="hide2"><span class="red">-0.35</span></td>
+                <td>-30.32</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01088">(01088)<br>中国神华</a></td>
+                <td>41.00</td>
+                <td class="hide2"><span class="red">-1.01</span></td>
+                <td>50.20</td>
+                <td class="hide2"><span class="red">-0.32</span></td>
+                <td>-30.12</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02601">(02601)<br>中国太保</a></td>
+                <td>25.94</td>
+                <td class="hide2"><span class="green">1.25</span></td>
+                <td>31.50</td>
+                <td class="hide2"><span class="green">0.57</span></td>
+                <td>-29.54</td>
+                <td></td>
+              </tr><tr>
+                <td>(01071)<br>华电国际电力股份</td>
+                <td>4.225</td>
+                <td class="hide2"><span class="red">-1.63</span></td>
+                <td>5.050</td>
+                <td class="hide2"><span class="red">-0.79</span></td>
+                <td>-28.41</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/03988">(03988)<br>中国银行</a></td>
+                <td>5.725</td>
+                <td class="hide2"><span class="green">0.79</span></td>
+                <td>6.760</td>
+                <td class="hide2"><span class="red">-0.88</span></td>
+                <td>-27.54</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00998">(00998)<br>中信银行</a></td>
+                <td>7.910</td>
+                <td class="hide2"><span class="green">0.44</span></td>
+                <td>9.240</td>
+                <td class="hide2"><span class="green">0.76</span></td>
+                <td>-26.75</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01988">(01988)<br>民生银行</a></td>
+                <td>2.945</td>
+                <td class="hide2"><span class="red">-1.17</span></td>
+                <td>3.440</td>
+                <td class="hide2"><span class="red">-0.29</span></td>
+                <td>-26.75</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01766">(01766)<br>中国中车</a></td>
+                <td>5.815</td>
+                <td class="hide2"><span class="red">-0.34</span></td>
+                <td>6.740</td>
+                <td class="hide2"><span class="red">-0.88</span></td>
+                <td>-26.18</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/28262">28262</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00939">(00939)<br>建设银行</a></td>
+                <td>9.885</td>
+                <td class="hide2"><span class="green">0.05</span></td>
+                <td>11.42</td>
+                <td class="hide2"><span class="red">-0.78</span></td>
+                <td>-25.94</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/16613">16613</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01398">(01398)<br>工商银行</a></td>
+                <td>7.525</td>
+                <td class="hide2"><span class="red">-0.27</span></td>
+                <td>8.690</td>
+                <td class="hide2"><span class="red">-0.91</span></td>
+                <td>-25.91</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/15023">15023</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/03993">(03993)<br>洛阳栾川钼业集团  </a></td>
+                <td>10.83</td>
+                <td class="hide2"><span class="green">1.50</span></td>
+                <td>12.50</td>
+                <td class="hide2"><span class="green">0.81</span></td>
+                <td>-25.87</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01138">(01138)<br>中远海能</a></td>
+                <td>14.22</td>
+                <td class="hide2"><span class="green">4.94</span></td>
+                <td>16.25</td>
+                <td class="hide2"><span class="green">4.30</span></td>
+                <td>-25.13</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/20408">20408</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01288">(01288)<br>农业银行</a></td>
+                <td>6.540</td>
+                <td class="hide2"><span class="green">2.11</span></td>
+                <td>7.320</td>
+                <td class="hide2"><span class="red">-0.27</span></td>
+                <td>-23.55</td>
+                <td></td>
+              </tr><tr>
+                <td>(03606)<br>福耀玻璃</td>
+                <td>51.65</td>
+                <td class="hide2"><span class="red">-1.81</span></td>
+                <td>56.02</td>
+                <td class="hide2"><span class="red">-1.20</span></td>
+                <td>-21.11</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02318">(02318)<br>中国平安</a></td>
+                <td>49.52</td>
+                <td class="hide2"><span class="red">-0.20</span></td>
+                <td>53.46</td>
+                <td class="hide2"><span class="green">0.07</span></td>
+                <td>-20.74</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/19981">19981</a></td>
+              </tr><tr>
+                <td>(06818)<br>中国光大银行</td>
+                <td>2.960</td>
+                <td class="hide2"><span class="red">0.00</span></td>
+                <td>3.190</td>
+                <td class="hide2"><span class="green">0.31</span></td>
+                <td>-20.61</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/01919">(01919)<br>中远海控</a></td>
+                <td>16.70</td>
+                <td class="hide2"><span class="green">0.60</span></td>
+                <td>17.34</td>
+                <td class="hide2"><span class="green">0.46</span></td>
+                <td>-17.59</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/03328">(03328)<br>交通银行</a></td>
+                <td>8.155</td>
+                <td class="hide2"><span class="green">1.05</span></td>
+                <td>8.460</td>
+                <td class="hide2"><span class="red">-0.70</span></td>
+                <td>-17.52</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/00914">(00914)<br>海螺水泥</a></td>
+                <td>17.38</td>
+                <td class="hide2"><span class="red">-0.63</span></td>
+                <td>17.79</td>
+                <td class="hide2"><span class="red">-0.73</span></td>
+                <td>-16.41</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/17848">17848</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02899">(02899)<br>紫金矿业</a></td>
+                <td>24.84</td>
+                <td class="hide2"><span class="green">1.47</span></td>
+                <td>25.25</td>
+                <td class="hide2"><span class="green">2.43</span></td>
+                <td>-15.83</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/20410">20410</a></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/03968">(03968)<br>招商银行</a></td>
+                <td>50.25</td>
+                <td class="hide2"><span class="red">-1.66</span></td>
+                <td>42.24</td>
+                <td class="hide2"><span class="green">0.31</span></td>
+                <td>1.79</td>
+                <td></td>
+              </tr><tr>
+                <td><a href="/sc/underlying/underlying-info/code/02359">(02359)<br>药明康德</a></td>
+                <td>189.90</td>
+                <td class="hide2"><span class="green">0.11</span></td>
+                <td>150.70</td>
+                <td class="hide2"><span class="green">0.13</span></td>
+                <td>7.82</td>
+                <td><a href="/sc/warrant/warrant-basic-indicator/code/16257">16257</a></td>
+              </tr>
+          </tbody>
+      </table>
+    </div>
+    <span class="clearfix"></span>
+  </div>
+  <!--footer-->
+<div id="footer">
+    <div class="w_line2"></div>
+    <div class="backtop show">返回页顶</div>
+    <div class="fll">以上数据为最少15分钟前的资料 </div>
+    <div class="flr">资讯由 财经智珠网 提供 [ <a onclick="window.open('/sc/other/dbpower_tc', '', 'width=400, height=430')">免责声明</a> ] </div>
+    <span class="clearfix"></span>
+    <div class="h_line"></div>
+    <div class="txt">
+	<b>免责声明及重要事项:</b><br> 本资料由香港证券及期货事务监察委员会（「证监会」）持牌人中银国际亚洲有限公司发出，唯并不代表本网站之内容已获证监会认可。本网站的任何内容仅供参考，并不构成对任何投资买卖的要约丶招揽或邀请丶诱使丶申述丶建议或推荐。过往的表现并非未来表现的指标。结构性産品如认股证丶界内证及/或牛熊证的价格可跌可升，且其价值可在到期时或到期前变成毫无价值，因而引致投资全盘损失。谨请注意，牛熊证设有强制收回机制，因此有可能提早终止，在此情况下（i）N类牛熊证投资者会损失於牛熊证的全部投资；而（ii）R类牛熊证之剩证之剩馀价值则可能爲零。另请留意界内证为市场新推出的上市产品，目前港交所没有类似的上市产品可作比较。此外，由中银国际亚洲有限公司或其联属公司所发行的结构性産品是没有相应担保，投资者应当自行留意发行商的信誉可靠性及偿债能力，以判断发行商是否有能力履行其所发行的结构性産品内应付之责任和义务。本产品并无抵押品，如发行人无力偿债或违约，投资者可能无法收回部份或全部应收款项。投资前，投资者应仔细参阅认股证丶界内证及/或牛熊证的有关上市文件（及任何该文件之附录）及有关补充上市文件所载的详情（包括风险因素），充份了解産品的性质及风险，考虑投资是否适合阁下的个别情况，如有需要，应咨询专业顾问。中银国际证券有限公司乃中银国际亚洲有限公司发行的认股证丶界内证及/或牛熊证之流通量提供者，亦可能是唯一为中银国际亚洲有限公司所发行的认股证丶界内证及/或牛熊证提供买卖报价者。中银国际亚洲有限公司丶中银国际证券有限公司及其联属公司对认股证丶界内证及/或牛熊证之流通量概不作任何声明或保证。中银国际亚洲有限公司或其联属公司（「中银国际集团公司」）努力确保所提供资料的正确性和可靠性，惟中银国际集团公司并不能保证该等资料的完整性丶可靠性及准确性，故此中银国际集团公司不对任何资料的不准确或遗漏而引致的损失或损害负责。<br><br>
+	<b>个人资料及财务资料的处理</b><br>
+	非常感谢阁下对我们的服务和产品的关注。阁下的私隐对我们十分重要，我们希望阁下能够安心地浏览我们的网站。我们会谨慎地保护阁下在浏览 BOCI 网站过程中所收集丶处理以及使用的有关阁下的个人资料。 <br><br>
+	<b>登入 BOCI 网站即代表阁下接受本私隐权声明（下称「声明」）。 </b><br>若阁下不同意本声明，请不要继续浏览 BOCI 网站的其他页面。 <br><br>
+	<b>阁下的个人资料会如何使用？</b><br>
+	阁下的个人资料可能会被使用作（i）技术支援管理（ii）研究及开发理财产品（iii）顾客及用户管理； 以及（iv）及市场推广等用途。在合法合规的前提下，我们会使用阁下的个人资料向阁下介绍我们的产品和服务。阁下的个人资料亦可能被使用作法律合规用途。<br><br>
+	谨此知照，阅下浏览本网站时，可能自动安装cookies并暂时储存於阁下的电脑记忆体或硬碟中。Cookies会记录阁下使用本网站的资料。阁下确认已知悉此项操作并授权BOCI将利用透过cookies获得的任何资料用作上文「阁下的个人资料会如何使用？」所载的用途。阁下可於浏览网页软件的设定中关闭cookies功能。<br><br>
+	<b>我们会向谁公布从 BOCI 网站搜集的资讯？ </b><br>
+	BOCI 可能向其及其关联方的员工丶代理商以及第三方服务商提供阁下的资讯。我们还可能根据适用法规丶命令或按政府或监管机构要求公布阁下的资讯，但我们会促使有权透过 BOCI 网站取得个人资料的上述各方必须尊重阅下的私隐权。 <br><br>  
+	我们将应持有我们的上市结构性产品人士之要求，在任何周日（星期六丶星期日及假日除外）的正常营业时间内，於香港中环花园道1号中银大厦20楼中银国际亚洲有限公司免费提供上市文件及公布之印刷本。<br> </div>
+    <div class="tc show"><span>免责声明及重要事项</span>
+	<p>
+	<b>免责声明及重要事项:</b><br> 本资料由香港证券及期货事务监察委员会（「证监会」）持牌人中银国际亚洲有限公司发出，唯并不代表本网站之内容已获证监会认可。本网站的任何内容仅供参考，并不构成对任何投资买卖的要约丶招揽或邀请丶诱使丶申述丶建议或推荐。过往的表现并非未来表现的指标。结构性産品如认股证丶界内证及/或牛熊证的价格可跌可升，且其价值可在到期时或到期前变成毫无价值，因而引致投资全盘损失。谨请注意，牛熊证设有强制收回机制，因此有可能提早终止，在此情况下（i）N类牛熊证投资者会损失於牛熊证的全部投资；而（ii）R类牛熊证之剩证之剩馀价值则可能爲零。另请留意界内证为市场新推出的上市产品，目前港交所没有类似的上市产品可作比较。此外，由中银国际亚洲有限公司或其联属公司所发行的结构性産品是没有相应担保，投资者应当自行留意发行商的信誉可靠性及偿债能力，以判断发行商是否有能力履行其所发行的结构性産品内应付之责任和义务。本产品并无抵押品，如发行人无力偿债或违约，投资者可能无法收回部份或全部应收款项。投资前，投资者应仔细参阅认股证丶界内证及/或牛熊证的有关上市文件（及任何该文件之附录）及有关补充上市文件所载的详情（包括风险因素），充份了解産品的性质及风险，考虑投资是否适合阁下的个别情况，如有需要，应咨询专业顾问。中银国际证券有限公司乃中银国际亚洲有限公司发行的认股证丶界内证及/或牛熊证之流通量提供者，亦可能是唯一为中银国际亚洲有限公司所发行的认股证丶界内证及/或牛熊证提供买卖报价者。中银国际亚洲有限公司丶中银国际证券有限公司及其联属公司对认股证丶界内证及/或牛熊证之流通量概不作任何声明或保证。中银国际亚洲有限公司或其联属公司（「中银国际集团公司」）努力确保所提供资料的正确性和可靠性，惟中银国际集团公司并不能保证该等资料的完整性丶可靠性及准确性，故此中银国际集团公司不对任何资料的不准确或遗漏而引致的损失或损害负责。<br><br>
+	<b>个人资料及财务资料的处理</b><br>
+	非常感谢阁下对我们的服务和产品的关注。阁下的私隐对我们十分重要，我们希望阁下能够安心地浏览我们的网站。我们会谨慎地保护阁下在浏览 BOCI 网站过程中所收集丶处理以及使用的有关阁下的个人资料。 <br><br>
+	<b>登入 BOCI 网站即代表阁下接受本私隐权声明（下称「声明」）。 </b><br>若阁下不同意本声明，请不要继续浏览 BOCI 网站的其他页面。 <br><br>
+	<b>阁下的个人资料会如何使用？</b><br>
+	阁下的个人资料可能会被使用作（i）技术支援管理（ii）研究及开发理财产品（iii）顾客及用户管理； 以及（iv）及市场推广等用途。在合法合规的前提下，我们会使用阁下的个人资料向阁下介绍我们的产品和服务。阁下的个人资料亦可能被使用作法律合规用途。<br><br>
+	谨此知照，阅下浏览本网站时，可能自动安装cookies并暂时储存於阁下的电脑记忆体或硬碟中。Cookies会记录阁下使用本网站的资料。阁下确认已知悉此项操作并授权BOCI将利用透过cookies获得的任何资料用作上文「阁下的个人资料会如何使用？」所载的用途。阁下可於浏览网页软件的设定中关闭cookies功能。<br><br>
+	<b>我们会向谁公布从 BOCI 网站搜集的资讯？ </b><br>
+	BOCI 可能向其及其关联方的员工丶代理商以及第三方服务商提供阁下的资讯。我们还可能根据适用法规丶命令或按政府或监管机构要求公布阁下的资讯，但我们会促使有权透过 BOCI 网站取得个人资料的上述各方必须尊重阅下的私隐权。 <br><br> 
+	我们将应持有我们的上市结构性产品人士之要求，在任何周日（星期六丶星期日及假日除外）的正常营业时间内，於香港中环花园道1号中银大厦20楼中银国际亚洲有限公司免费提供上市文件及公布之印刷本。<br>  
+    </p>
+    </div>
+</div>
+<div id="back-to-top"></div>
+<script>
+$("#footer .tc").click(function() {
+    $("#footer  .tc p").show();
+    $("#footer  .tc span").hide();
+});
+$(".backtop").click(function() {
+    $('html,body').animate({
+        scrollTop: 0
+    }, 400);
+});
+if ($('#back-to-top').length) {
+    var scrollTrigger = 400, // px
+        backToTop = function() {
+            var scrollTop = $(window).scrollTop();
+            if (scrollTop > scrollTrigger) {
+                $('#back-to-top').addClass('show');
+            } else {
+                $('#back-to-top').removeClass('show');
+            }
+        };
+    backToTop();
+    $(window).on('scroll', function() {
+        backToTop();
+    });
+    $('#back-to-top').on('click', function(e) {
+        e.preventDefault();
+        $('html,body').animate({
+            scrollTop: 0
+        }, 500);
+    });
+}
+</script>
+ 
+<!-- Google Tag Manager -->
+<noscript><iframe src="//www.googletagmanager.com/ns.html?id=GTM-P97MGN"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'//www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-P97MGN');</script>
+<!-- End Google Tag Manager -->
+</body>
+</html>

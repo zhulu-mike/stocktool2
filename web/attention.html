@@ -78,6 +78,19 @@
             color: #888;
             font-size: 14px;
         }
+        #tips {
+            position: fixed;
+            display: none;
+            background: rgba(33, 33, 33, 0.92);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.7;
+            pointer-events: none;
+            z-index: 10;
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
@@ -104,6 +117,7 @@
                 <th>序号</th>
                 <th>股票代码</th>
                 <th>名称</th>
+                <th data-sort="tot_mv">市值(亿)</th>
                 <th data-sort="current_price">当前价格</th>
                 <th data-sort="today_change">今日涨幅</th>
                 <th data-sort="bull_start_price">牛市起点价</th>
@@ -120,6 +134,7 @@
         </thead>
         <tbody id="stock-body"></tbody>
     </table>
+    <div id="tips"></div>
 
     <script>
         let allData = {};
@@ -127,6 +142,23 @@
         let sortKey = null;
         let sortDir = 'asc';
         let autoRefreshTimer = null;
+        let renderedStocks = [];
+        const tipsEl = document.getElementById('tips');
+
+        function fmtTipValue(value, suffix) {
+            if (value === null || value === undefined || value === '') {
+                return '-';
+            }
+            const num = Number(value);
+            return isNaN(num) ? String(value) : num.toFixed(2) + suffix;
+        }
+
+        function tipsHtml(stock) {
+            return '<div>PE(TTM)：' + fmtTipValue(stock.pe_ttm, '') + '</div>' +
+                   '<div>股息率：' + fmtTipValue(stock.dy_ttm, '%') + '</div>' +
+                   '<div>PB：' + fmtTipValue(stock.pb_mrq, '') + '</div>' +
+                   '<div>资产负债率：' + fmtTipValue(stock.debt_ratio, '%') + '</div>';
+        }
 
         function setAutoRefresh(seconds) {
             if (autoRefreshTimer) {
@@ -144,7 +176,9 @@
             currentGroup = group;
             const tbody = document.getElementById('stock-body');
             tbody.innerHTML = '';
+            tipsEl.style.display = 'none';
             let stocks = (allData[group] || []).slice();
+            renderedStocks = stocks;
 
             if (sortKey) {
                 stocks.sort((a, b) => {
@@ -157,6 +191,7 @@
 
             stocks.forEach((stock, i) => {
                 const tr = document.createElement('tr');
+                tr.dataset.index = i;
                 const todayChange = stock.today_change;
                 const minChange = stock.min_change;
                 const bullChange = stock.bull_change;
@@ -177,6 +212,7 @@
                     <td>${i + 1}</td>
                     <td>${stock.code}</td>
                     <td>${stock.name ?? '-'}</td>
+                    <td>${stock.tot_mv ?? '-'}</td>
                     <td>${stock.current_price ?? '-'}</td>
                     <td class="${todayClass}">${todayChange != null ? todayChange + '%' : '-'}</td>
                     <td>${stock.bull_start_price ?? '-'}</td>
@@ -270,6 +306,36 @@
         });
 
         document.getElementById('refresh-btn').addEventListener('click', loadData);
+
+        document.getElementById('stock-body').addEventListener('mousemove', function(e) {
+            const tr = e.target.closest('tr');
+            const stock = tr ? renderedStocks[Number(tr.dataset.index)] : null;
+            if (!stock) {
+                tipsEl.style.display = 'none';
+                return;
+            }
+            if (tipsEl.dataset.code !== stock.code) {
+                tipsEl.dataset.code = stock.code;
+                tipsEl.innerHTML = tipsHtml(stock);
+            }
+            tipsEl.style.display = 'block';
+            const offset = 16;
+            let left = e.clientX + offset;
+            let top = e.clientY + offset;
+            const rect = tipsEl.getBoundingClientRect();
+            if (left + rect.width > window.innerWidth) {
+                left = e.clientX - rect.width - offset;
+            }
+            if (top + rect.height > window.innerHeight) {
+                top = e.clientY - rect.height - offset;
+            }
+            tipsEl.style.left = left + 'px';
+            tipsEl.style.top = top + 'px';
+        });
+
+        document.getElementById('stock-body').addEventListener('mouseleave', function() {
+            tipsEl.style.display = 'none';
+        });
 
         document.getElementById('auto-refresh-select').addEventListener('change', function() {
             const seconds = parseInt(this.value, 10) || 0;

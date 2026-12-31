@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AH股溢价排行：179 家 A+H 两地上市公司 A 股比 H 股贵多少 | 个股分析</title>
+<meta name="description" content="179 家 A+H 股公司的 AH 溢价率，中位数 78%。同一家公司 A 股价格 ÷ 折成人民币的 H 股价格，从高到低排，附 A 股、H 股价格和汇率，交易时段每半小时更新。附 AH 溢价为什么长期存在。" />
+<link rel="canonical" href="https://stockinsky.com/ah-premium" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="个股分析" />
+<meta property="og:title" content="AH股溢价排行：179 家 A+H 两地上市公司 A 股比 H 股贵多少 | 个股分析" />
+<meta property="og:description" content="179 家 A+H 股公司的 AH 溢价率，中位数 78%。同一家公司 A 股价格 ÷ 折成人民币的 H 股价格，从高到低排，附 A 股、H 股价格和汇率，交易时段每半小时更新。附 AH 溢价为什么长期存在。" />
+<meta property="og:url" content="https://stockinsky.com/ah-premium" />
+<meta property="og:image" content="https://stockinsky.com/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/style.css?v=318cf4310f" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"AH股溢价排行","description":"179 家 A+H 股公司的 AH 溢价率，中位数 78%。同一家公司 A 股价格 ÷ 折成人民币的 H 股价格，从高到低排，附 A 股、H 股价格和汇率，交易时段每半小时更新。附 AH 溢价为什么长期存在。","url":"https://stockinsky.com/ah-premium","inLanguage":"zh-CN","dateModified":"2026-12-20"}</script>
+<script>
+(function () {
+  if (window.clarity || location.search || location.hash || document.referrer.includes("?") ||
+      navigator.webdriver === true || /HeadlessChrome|Lightpanda/i.test(navigator.userAgent || "") ||
+      navigator.doNotTrack === "1" || window.doNotTrack === "1" ||
+      navigator.msDoNotTrack === "1" || navigator.globalPrivacyControl === true) return;
+
+  window.clarity = function () {
+    (window.clarity.q = window.clarity.q || []).push(arguments);
+  };
+  window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
+
+  var tag = document.createElement("script");
+  tag.async = true;
+  tag.src = "https://www.clarity.ms/tag/zj8tv0098y";
+  document.head.appendChild(tag);
+})();
+</script>
+<script>(function gaBootstrap(id) {
+  window.dataLayer = window.dataLayer || [];
+  var n = typeof navigator !== "undefined" ? navigator : null;
+  if (!n) return;
+
+  if (
+    window.__NO_TRACK__
+    || n.globalPrivacyControl === true
+    || n.doNotTrack === "1"
+    || window.doNotTrack === "1"
+    || n.msDoNotTrack === "1"
+    || n.webdriver === true
+  ) return;
+
+  var wdDesc = Object.getOwnPropertyDescriptor ? Object.getOwnPropertyDescriptor(n, "webdriver") : null;
+  if (wdDesc && (wdDesc.value === true || typeof wdDesc.get === "function")) return;
+
+  if (
+    window.__pwInitScripts
+    || window.__playwright__binding__
+    || window._phantom
+    || window.__nightmare
+    || window.domAutomation
+    || window.domAutomationController
+  ) return;
+
+  try {
+    var cdcRe = /^(\$cdc_|cdc_adoQpoasnfa76pfcZLmcfl)/;
+    var wKeys = Object.keys(window);
+    for (var wi = 0; wi < wKeys.length; wi += 1) {
+      if (cdcRe.test(wKeys[wi])) return;
+    }
+    if (typeof document !== "undefined" && document) {
+      var dKeys = Object.keys(document);
+      for (var di = 0; di < dKeys.length; di += 1) {
+        if (cdcRe.test(dKeys[di])) return;
+      }
+    }
+  } catch (e) {}
+
+  var ua = String(n.userAgent || "");
+  if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|ShapBot|WorkBuddyApp|Lightpanda/i.test(ua)) return;
+
+  var uad = n.userAgentData;
+  if (uad && Array.isArray(uad.brands)) {
+    for (var bi = 0; bi < uad.brands.length; bi += 1) {
+      if (/HeadlessChrome/i.test((uad.brands[bi] && uad.brands[bi].brand) || "")) return;
+    }
+  }
+
+  var uadPlt = uad && uad.platform ? String(uad.platform).trim() : "";
+  var navPlt = n.platform ? String(n.platform).trim() : "";
+  if (/Windows NT/i.test(ua) && (/^(?:Linux|Android)$/i.test(uadPlt) || /^Linux/i.test(navPlt))) return;
+  if (/Macintosh/i.test(ua) && (/^(?:Linux|Windows)$/i.test(uadPlt) || /^(?:Linux|Win)/i.test(navPlt))) return;
+
+  if (Array.isArray(n.languages) && n.languages.length === 0) return;
+
+  // 桌面端原生 Chrome 缺失 window.chrome 时，可能是隐私向 Chromium 浏览器/扩展，不硬拦截，改为延后至真人交互。
+  var missingWindowChrome = Boolean(
+    /(?:Windows NT|Macintosh|X11;\s*Linux)/i.test(ua)
+    && /Chrome\/1[2-9]\d\./.test(ua)
+    && !/Edg|OPR|Opera|YaBrowser|SamsungBrowser|MicroMessenger|QQBrowser|UBrowser|Quark|Electron|Mobile|Android|iPhone|iPad|; wv\)/i.test(ua)
+    && !window.chrome
+  );
+
+  var loaded = false;
+  var pending = [];
+  var gtag = window.gtag = function () {
+    (loaded ? window.dataLayer : pending).push(arguments);
+  };
+
+  var rawReferrer = (typeof document !== "undefined" && document && document.referrer) || "";
+  var fromCfChl = rawReferrer.indexOf("__cf_chl_tk=") >= 0;
+
+  function cleanUrl(value) {
+    if (!value) return "";
+    try {
+      var url = new URL(value);
+      url.hash = "";
+      var keys = Array.from(url.searchParams.keys());
+      for (var i = 0; i < keys.length; i += 1) {
+        var k = keys[i].toLowerCase();
+        if (["q", "email", "token", "returnto", "next", "__cf_chl_tk", "__cf_chl_rt_tk", "__cf_chl_f_tk"].indexOf(k) >= 0) {
+          url.searchParams.delete(keys[i]);
+        }
+      }
+      return url.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function hasSessionHuman() {
+    try {
+      return typeof sessionStorage !== "undefined" && Boolean(sessionStorage)
+        && (sessionStorage.getItem("sky_ga_human") === "1" || sessionStorage.getItem("sky_human") === "1");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markSessionHuman() {
+    try {
+      if (typeof sessionStorage !== "undefined" && sessionStorage) {
+        sessionStorage.setItem("sky_ga_human", "1");
+      }
+    } catch (e) {}
+  }
+
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    gtag("js", new Date());
+    var config = {};
+    var href = typeof location !== "undefined" && location && location.href ? location.href : "";
+    var page = cleanUrl(href);
+    if (page && page !== href) config.page_location = page;
+    if (fromCfChl) {
+      config.page_referrer = "";
+    } else {
+      var ref = cleanUrl(rawReferrer);
+      if (ref && ref !== rawReferrer) config.page_referrer = ref;
+    }
+    gtag("config", id, config);
+    for (var i = 0; i < pending.length; i += 1) {
+      window.dataLayer.push(pending[i]);
+    }
+    pending = [];
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    (document.head || document.documentElement).appendChild(script);
+  }
+
+  var search = (typeof location !== "undefined" && location && location.search) || "";
+  var hasAttribution = /[?&](?:utm_[a-z0-9_]*|gclid|msclkid|fbclid)(?:=|&|$)/i.test(search);
+  var hasValidReferrer = Boolean(rawReferrer) && !fromCfChl;
+  var sessionHuman = hasSessionHuman();
+  var suspiciousViewport = window.innerWidth === 1280 && window.innerHeight === 1200;
+  var suspiciousScreen = typeof screen !== "undefined" && Boolean(screen)
+    && ((screen.width === 1280 && screen.height === 1200) || (screen.width === 800 && screen.height === 600));
+  var zeroOuter = window.outerWidth === 0 && window.outerHeight === 0;
+  var isWeChat = /MicroMessenger/i.test(ua) && !fromCfChl && !suspiciousViewport && !suspiciousScreen && !zeroOuter;
+
+  if (!fromCfChl && !missingWindowChrome && (sessionHuman || hasValidReferrer || hasAttribution || isWeChat)) {
+    load();
+    return;
+  }
+
+  var events = ["pointerdown", "mousemove", "touchstart", "keydown", "wheel"];
+  var firstX = null;
+  var firstY = null;
+  var wheels = 0;
+  var onHit = function (e) {
+    if (!e || e.isTrusted === false) return;
+    if (e.type === "mousemove" && typeof e.clientX === "number" && typeof e.clientY === "number") {
+      if (firstX === null) {
+        firstX = e.clientX;
+        firstY = e.clientY;
+        return;
+      }
+      if (Math.abs(e.clientX - firstX) + Math.abs(e.clientY - firstY) < 2) return;
+    }
+    if (e.type === "wheel") {
+      wheels += 1;
+      if (wheels < 2) return;
+    }
+    for (var i = 0; i < events.length; i += 1) {
+      window.removeEventListener(events[i], onHit);
+    }
+    markSessionHuman();
+    load();
+  };
+  for (var i = 0; i < events.length; i += 1) {
+    window.addEventListener(events[i], onHit, { passive: true });
+  }
+})("G-T57EEZYBXS");</script>
+<meta name="google-adsense-account" content="ca-pub-8068721286244657">
+<script>(function(){var loaded=false;function loadAds(){if(loaded)return;loaded=true;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8068721286244657";document.head.appendChild(s);}window.addEventListener("load",function(){if("requestIdleCallback" in window){requestIdleCallback(loadAds,{timeout:2000});}else{setTimeout(loadAds,1500);}},{once:true});["pointerdown","keydown","scroll"].forEach(function(ev){window.addEventListener(ev,loadAds,{once:true,passive:true});});})();</script>
+<script src="/track.js?v=49e8f9c49f" defer></script>
+<script src="/inbox.js?v=5483c63a13" defer></script>
+<script src="/home-dock.js?v=f49638211d" defer></script>
+<script src="/list-enhance.js?v=95b12d5e87" defer></script>
+</head>
+<body class="concept-page limit-page risk-page rl-page div-page">
+  <header class="concept-header">
+    <div class="site-nav">
+      <a class="site-nav-brand" href="/" aria-label="个股分析首页">个股分析</a>
+      <nav class="site-nav-links" aria-label="主导航">
+        <details class="site-nav-menu" data-group="pulse">
+          <summary class="site-nav-summary"><span>盘面与热点</span><svg class="site-nav-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="site-nav-menu-panel">
+            <a href="/daily-recap">盘后复盘</a>
+            <a href="/daily-topics">每日热点</a>
+            <a href="/event-tracker">热点追踪</a>
+            <a href="/trending" data-zh-only>最强概念</a>
+            <a href="/sector-crowding">资金与拥挤度</a>
+            <a href="/limit-up" data-zh-only>今日涨跌停</a>
+            <a href="/us-gainers">港美股异动</a>
+            <a href="/kol-radar">大V观点智库</a>
+            <a href="/events" data-zh-only>宏观事件</a>
+          </div>
+        </details>
+        <details class="site-nav-menu" data-group="reasoning">
+          <summary class="site-nav-summary"><span>归因与推演</span><svg class="site-nav-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="site-nav-menu-panel">
+            <a href="/why">为什么·异动归因</a>
+            <a href="/if-then">如果—那么·推演</a>
+            <a href="/anomaly-events">异常事件</a>
+            <a href="/macro-impacts" data-zh-only>宏观影响地图</a>
+            <a href="/policy-predictions">宏观政策预测</a>
+            <a href="/sector-rotation">板块轮动预测</a>
+            <a href="/research">大宗与宏观量化</a>
+          </div>
+        </details>
+        <details class="site-nav-menu" data-group="screening">
+          <summary class="site-nav-summary"><span>选股与产业</span><svg class="site-nav-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="site-nav-menu-panel">
+            <a href="/smart-screener">AI智能选股</a>
+            <a href="/rankings">股票榜单中心</a>
+            <a href="/concepts">概念龙头</a>
+            <a href="/industry-chains">产业链科普</a>
+            <a href="/dividends/calendar">分红日历</a>
+            <a href="/earnings-calendar">财报披露日历</a>
+            <a href="/indexes">常见股票指数</a>
+            <a href="/guru-13f">名人13F持仓</a>
+          </div>
+        </details>
+        <details class="site-nav-menu" data-group="stock">
+          <summary class="site-nav-summary"><span>个股与估值</span><svg class="site-nav-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="site-nav-menu-panel">
+            <a href="/reports">全部报告</a>
+            <a href="/watchlist">我的自选</a>
+            <a href="/risk-check">买前排雷</a>
+            <a href="/stock-lens">个股摸底</a>
+            <a href="/visual-financials">图示财报</a>
+            <a href="/financials" data-zh-only>十年财务</a>
+            <a href="/financials/compare">同行财务对比</a>
+            <a href="/financials/compare/hk">港股财务对比</a>
+            <a href="/stock-valuation-calculator">股票估值计算器</a>
+            <a href="/dividends/calculator">股息率计算器</a>
+          </div>
+        </details>
+        <details class="site-nav-menu" data-group="knowledge">
+          <summary class="site-nav-summary"><span>宏观与百科</span><svg class="site-nav-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="site-nav-menu-panel">
+            <a href="/macro-data" data-zh-only>宏观数据速查</a>
+            <a href="/rates">利率与国债收益率</a>
+            <a href="/events/fomc">美联储议息日程</a>
+            <a href="/events/lpr">LPR 公布时间表</a>
+            <a href="/fx" data-zh-only>今日汇率</a>
+            <a href="/valuation-models">估值模型百科</a>
+            <a href="/metrics">财务指标百科</a>
+            <a href="/trading-calendar">交易时间与休市</a>
+            <a href="/guides">投研方法指南</a>
+            <a href="/ai-stock-analysis">AI个股分析指南</a>
+            <a href="/editor-notes" data-zh-only>编辑杂坛</a>
+          </div>
+        </details>
+        <a href="/pricing">价格</a>
+        <a href="/feedback">意见反馈</a>
+      </nav>
+      <div class="site-nav-actions">
+        <div class="site-nav-account"><div id="site-account" class="auth-widget" data-clarity-mask="true"></div><script src="/site-account.js?v=55c4e66716" defer></script></div>
+        
+      </div>
+    </div><script>(function(){var nav=document.currentScript&&document.currentScript.previousElementSibling;if(!nav)return;var menus=Array.prototype.slice.call(nav.querySelectorAll(".site-nav-menu"));if(!menus.length)return;menus.forEach(function(m){m.addEventListener("toggle",function(){if(!m.open)return;menus.forEach(function(o){if(o!==m&&o.open)o.open=false;});});});document.addEventListener("click",function(e){menus.forEach(function(m){if(m.open&&!m.contains(e.target))m.open=false;});});document.addEventListener("keydown",function(e){if(e.key==="Escape")menus.forEach(function(m){if(m.open){m.open=false;var s=m.querySelector("summary");if(s)s.focus();}});});})();</script>
+    <div class="concept-hero">
+      <p>A股 · 港股 · 两地上市</p>
+      <h1>AH 股溢价排行</h1>
+      <span>截至 2026-12-20 16:04（北京时间），179 家 A+H 两地上市公司里，AH 溢价率中位数 78%，A 股比 H 股贵的 175 家、H 股反而更贵的 4 家。溢价最高的是浙江世宝（+436.7%）、凯盛新能（+354.3%）、弘业期货（+341.5%）；H 股比 A 股贵的有宁德时代（-19.5%）、药明康德（-6.2%）、招商银行（-2.5%）。</span>
+      <button type="button" class="ic-share-btn" data-share-card hidden>生成分享图</button>
+      <button type="button" class="ic-share-btn share-link-btn" data-share-link hidden></button><script src="/share-link.js?v=04bdc9e670" defer></script>
+    </div>
+  </header>
+  <main class="concept-main limit-main">
+    <section class="risk-card">
+      <div class="risk-head"><div><h2>A+H 股溢价率</h2><span>179 家 · 港元兑人民币 0.8553 · 2026-12-20 16:04 更新</span></div></div>
+      <p class="rl-rule">AH 溢价率 = A 股价格 ÷（H 股价格 × 港元兑人民币汇率）− 1，按溢价率从高到低排。为正说明同一家公司的 A 股比 H 股贵，为负说明 H 股更贵。A 股价格单位是元，H 股是港元。</p>
+      <div class="rl-wrap"><table class="rl-table" data-list-enhance="table" data-page-size="15">
+        <thead><tr><th scope="col">公司（A 股 · H 股代码）</th><th scope="col">AH 溢价率</th><th scope="col">A 股价格</th><th scope="col">H 股价格</th><th scope="col" class="rl-more">H 股折人民币</th><th scope="col" class="rl-more">A/H 比价</th><th scope="col" class="rl-actions"><span class="sr-only">H 股</span></th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><a href="/risk-check?code=002703" rel="nofollow"><b>浙江世宝</b><span>002703 · 01057</span></a></th><td class="div-key">+436.7%</td><td>13.38<small class="is-down">-3.25%</small></td><td>2.915<small class="is-down">-1.69%</small></td><td class="rl-more">2.49</td><td class="rl-more">5.37</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01057" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600876"><b>凯盛新能</b><span>600876 · 01108</span></a></th><td class="div-key">+354.3%</td><td>5.77<small class="">0.00%</small></td><td>1.485<small class="is-down">-1.00%</small></td><td class="rl-more">1.27</td><td class="rl-more">4.54</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01108" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=001236" rel="nofollow"><b>弘业期货</b><span>001236 · 03678</span></a></th><td class="div-key">+341.5%</td><td>6.25<small class="is-up">+0.16%</small></td><td>1.655<small class="is-down">-0.30%</small></td><td class="rl-more">1.42</td><td class="rl-more">4.42</td><td class="rl-actions"><a href="/risk-check?market=HK&code=03678" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=688505" rel="nofollow"><b>复旦张江</b><span>688505 · 01349</span></a></th><td class="div-key">+300.1%</td><td>6.16<small class="is-down">-0.96%</small></td><td>1.800<small class="is-down">-1.37%</small></td><td class="rl-more">1.54</td><td class="rl-more">4.00</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01349" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300638"><b>广和通</b><span>300638 · 00638</span></a></th><td class="div-key">+287.2%</td><td>19.57<small class="is-down">-7.91%</small></td><td>5.910<small class="is-down">-3.90%</small></td><td class="rl-more">5.05</td><td class="rl-more">3.87</td><td class="rl-actions"><a href="/risk-check?market=HK&code=00638" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=002865" rel="nofollow"><b>钧达股份</b><span>002865 · 02865</span></a></th><td class="div-key">+265.3%</td><td>29.42<small class="is-up">+0.14%</small></td><td>9.415<small class="is-down">-0.16%</small></td><td class="rl-more">8.05</td><td class="rl-more">3.65</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02865" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/301200"><b>大族数控</b><span>301200 · 03200</span></a></th><td class="div-key">+264.4%</td><td>135.21<small class="is-down">-2.73%</small></td><td>43.38<small class="is-down">-2.34%</small></td><td class="rl-more">37.10</td><td class="rl-more">3.64</td><td class="rl-actions"><a href="/stock/HK/03200">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688031"><b>星环科技</b><span>688031 · 06727</span></a></th><td class="div-key">+254.2%</td><td>56.14<small class="is-down">-3.11%</small></td><td>18.53<small class="is-down">-2.58%</small></td><td class="rl-more">15.85</td><td class="rl-more">3.54</td><td class="rl-actions"><a href="/risk-check?market=HK&code=06727" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601727"><b>上海电气</b><span>601727 · 02727</span></a></th><td class="div-key">+252.2%</td><td>6.16<small class="is-down">-0.16%</small></td><td>2.045<small class="">0.00%</small></td><td class="rl-more">1.75</td><td class="rl-more">3.52</td><td class="rl-actions"><a href="/stock/HK/02727">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002881"><b>美格智能</b><span>002881 · 03268</span></a></th><td class="div-key">+241.7%</td><td>40.13<small class="is-down">-6.78%</small></td><td>13.73<small class="is-down">-5.89%</small></td><td class="rl-more">11.74</td><td class="rl-more">3.42</td><td class="rl-actions"><a href="/risk-check?market=HK&code=03268" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300077"><b>国民技术</b><span>300077 · 02701</span></a></th><td class="div-key">+237.7%</td><td>18.14<small class="is-down">-2.79%</small></td><td>6.280<small class="is-down">-1.02%</small></td><td class="rl-more">5.37</td><td class="rl-more">3.38</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02701" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/003021"><b>兆威机电</b><span>003021 · 02692</span></a></th><td class="div-key">+237.3%</td><td>101.84<small class="is-down">-6.57%</small></td><td>35.30<small class="is-down">-3.66%</small></td><td class="rl-more">30.19</td><td class="rl-more">3.37</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02692" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/001289"><b>龙源电力</b><span>001289 · 00916</span></a></th><td class="div-key">+222.4%</td><td>13.98<small class="is-up">+0.07%</small></td><td>5.070<small class="is-down">-0.29%</small></td><td class="rl-more">4.34</td><td class="rl-more">3.22</td><td class="rl-actions"><a href="/stock/HK/00916">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601866" rel="nofollow"><b>中远海发</b><span>601866 · 02866</span></a></th><td class="div-key">+220.1%</td><td>2.30<small class="is-up">+0.88%</small></td><td>0.840<small class="is-down">-1.18%</small></td><td class="rl-more">0.72</td><td class="rl-more">3.20</td><td class="rl-actions"><a href="/stock/HK/02866">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601068" rel="nofollow"><b>中铝国际</b><span>601068 · 02068</span></a></th><td class="div-key">+214.0%</td><td>3.76<small class="is-down">-0.27%</small></td><td>1.400<small class="is-down">-0.71%</small></td><td class="rl-more">1.20</td><td class="rl-more">3.14</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02068" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601456" rel="nofollow"><b>国联民生</b><span>601456 · 01456</span></a></th><td class="div-key">+204.7%</td><td>7.87<small class="is-down">-0.88%</small></td><td>3.020<small class="is-down">-0.98%</small></td><td class="rl-more">2.58</td><td class="rl-more">3.05</td><td class="rl-actions"><a href="/stock/HK/01456">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603093"><b>南华期货</b><span>603093 · 02691</span></a></th><td class="div-key">+202.9%</td><td>11.75<small class="is-up">+1.73%</small></td><td>4.535<small class="is-up">+4.86%</small></td><td class="rl-more">3.88</td><td class="rl-more">3.03</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02691" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688347"><b>华虹宏力</b><span>688347 · 01347</span></a></th><td class="div-key">+201.1%</td><td>190.30<small class="is-up">+4.84%</small></td><td>73.90<small class="is-up">+2.14%</small></td><td class="rl-more">63.21</td><td class="rl-more">3.01</td><td class="rl-actions"><a href="/stock/HK/01347">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002600"><b>领益智造</b><span>002600 · 01688</span></a></th><td class="div-key">+186.1%</td><td>11.06<small class="is-down">-2.64%</small></td><td>4.520<small class="is-down">-0.66%</small></td><td class="rl-more">3.87</td><td class="rl-more">2.86</td><td class="rl-actions"><a href="/stock/HK/01688">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601868"><b>中国能建</b><span>601868 · 03996</span></a></th><td class="div-key">+184.6%</td><td>2.30<small class="is-down">-1.29%</small></td><td>0.945<small class="is-up">+0.53%</small></td><td class="rl-more">0.81</td><td class="rl-more">2.85</td><td class="rl-actions"><a href="/stock/HK/03996">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=600688" rel="nofollow"><b>上海石化</b><span>600688 · 00338</span></a></th><td class="div-key">+183.9%</td><td>2.78<small class="">0.00%</small></td><td>1.145<small class="is-down">-0.87%</small></td><td class="rl-more">0.98</td><td class="rl-more">2.84</td><td class="rl-actions"><a href="/stock/HK/00338">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688981"><b>中芯国际</b><span>688981 · 00981</span></a></th><td class="div-key">+180.4%</td><td>120.15<small class="is-up">+0.75%</small></td><td>50.10<small class="">0.00%</small></td><td class="rl-more">42.85</td><td class="rl-more">2.80</td><td class="rl-actions"><a href="/stock/HK/00981">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300568"><b>星源材质</b><span>300568 · 06067</span></a></th><td class="div-key">+174.4%</td><td>12.30<small class="is-up">+0.82%</small></td><td>5.240<small class="is-down">-0.57%</small></td><td class="rl-more">4.48</td><td class="rl-more">2.74</td><td class="rl-actions"><a href="/risk-check?market=HK&code=06067" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=603906" rel="nofollow"><b>龙蟠科技</b><span>603906 · 02465</span></a></th><td class="div-key">+173.3%</td><td>13.56<small class="is-down">-1.02%</small></td><td>5.800<small class="is-down">-0.51%</small></td><td class="rl-more">4.96</td><td class="rl-more">2.73</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02465" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601238"><b>广汽集团</b><span>601238 · 02238</span></a></th><td class="div-key">+170.9%</td><td>4.24<small class="is-down">-0.93%</small></td><td>1.830<small class="is-down">-1.08%</small></td><td class="rl-more">1.56</td><td class="rl-more">2.71</td><td class="rl-actions"><a href="/stock/HK/02238">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600635"><b>大众公用</b><span>600635 · 01635</span></a></th><td class="div-key">+169.2%</td><td>3.65<small class="is-up">+0.55%</small></td><td>1.585<small class="is-down">-0.63%</small></td><td class="rl-more">1.36</td><td class="rl-more">2.69</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01635" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601066" rel="nofollow"><b>中信建投</b><span>601066 · 06066</span></a></th><td class="div-key">+166.6%</td><td>21.02<small class="is-down">-0.71%</small></td><td>9.220<small class="is-down">-0.22%</small></td><td class="rl-more">7.89</td><td class="rl-more">2.67</td><td class="rl-actions"><a href="/stock/HK/06066">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688234"><b>天岳先进</b><span>688234 · 02631</span></a></th><td class="div-key">+165.9%</td><td>82.66<small class="is-up">+1.00%</small></td><td>36.34<small class="is-down">-2.00%</small></td><td class="rl-more">31.08</td><td class="rl-more">2.66</td><td class="rl-actions"><a href="/stock/HK/02631">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=688428" rel="nofollow"><b>诺诚健华</b><span>688428 · 09969</span></a></th><td class="div-key">+162.6%</td><td>23.31<small class="is-up">+0.47%</small></td><td>10.38<small class="">0.00%</small></td><td class="rl-more">8.88</td><td class="rl-more">2.63</td><td class="rl-actions"><a href="/stock/HK/09969">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=002490" rel="nofollow"><b>山东墨龙</b><span>002490 · 00568</span></a></th><td class="div-key">+160.9%</td><td>5.68<small class="is-up">+0.53%</small></td><td>2.545<small class="is-down">-1.55%</small></td><td class="rl-more">2.18</td><td class="rl-more">2.61</td><td class="rl-actions"><a href="/risk-check?market=HK&code=00568" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=688337" rel="nofollow"><b>普源精电</b><span>688337 · 00537</span></a></th><td class="div-key">+158.9%</td><td>37.05<small class="is-down">-2.76%</small></td><td>16.73<small class="is-down">-3.24%</small></td><td class="rl-more">14.31</td><td class="rl-more">2.59</td><td class="rl-actions"><a href="/risk-check?market=HK&code=00537" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601788" rel="nofollow"><b>光大证券</b><span>601788 · 06178</span></a></th><td class="div-key">+158.6%</td><td>13.18<small class="is-down">-0.08%</small></td><td>5.960<small class="is-up">+0.93%</small></td><td class="rl-more">5.10</td><td class="rl-more">2.59</td><td class="rl-actions"><a href="/stock/HK/06178">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002399"><b>海普瑞</b><span>002399 · 09989</span></a></th><td class="div-key">+157.4%</td><td>8.30<small class="is-down">-0.24%</small></td><td>3.770<small class="is-up">+1.34%</small></td><td class="rl-more">3.22</td><td class="rl-more">2.57</td><td class="rl-actions"><a href="/risk-check?market=HK&code=09989" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002747"><b>埃斯顿</b><span>002747 · 02715</span></a></th><td class="div-key">+153.4%</td><td>27.39<small class="is-down">-4.56%</small></td><td>12.64<small class="is-down">-2.92%</small></td><td class="rl-more">10.81</td><td class="rl-more">2.53</td><td class="rl-actions"><a href="/stock/HK/02715">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601800"><b>中国交建</b><span>601800 · 01800</span></a></th><td class="div-key">+149.5%</td><td>6.38<small class="is-down">-0.62%</small></td><td>2.990<small class="is-up">+0.34%</small></td><td class="rl-more">2.56</td><td class="rl-more">2.50</td><td class="rl-actions"><a href="/stock/HK/01800">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600685"><b>中船防务</b><span>600685 · 00317</span></a></th><td class="div-key">+147.6%</td><td>24.25<small class="is-up">+0.33%</small></td><td>11.45<small class="is-up">+0.70%</small></td><td class="rl-more">9.79</td><td class="rl-more">2.48</td><td class="rl-actions"><a href="/stock/HK/00317">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601992"><b>金隅集团</b><span>601992 · 02009</span></a></th><td class="div-key">+146.1%</td><td>1.20<small class="is-down">-1.64%</small></td><td>0.570<small class="is-down">-1.72%</small></td><td class="rl-more">0.49</td><td class="rl-more">2.46</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02009" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002672"><b>东江环保</b><span>002672 · 00895</span></a></th><td class="div-key">+144.6%</td><td>2.95<small class="is-up">+0.34%</small></td><td>1.410<small class="is-down">-0.70%</small></td><td class="rl-more">1.21</td><td class="rl-more">2.45</td><td class="rl-actions"><a href="/risk-check?market=HK&code=00895" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601678" rel="nofollow"><b>滨化股份</b><span>601678 · 06745</span></a></th><td class="div-key">+144.2%</td><td>4.23<small class="is-down">-1.40%</small></td><td>2.025<small class="is-down">-1.94%</small></td><td class="rl-more">1.73</td><td class="rl-more">2.44</td><td class="rl-actions"><a href="/risk-check?market=HK&code=06745" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601880"><b>辽港股份</b><span>601880 · 02880</span></a></th><td class="div-key">+144.2%</td><td>1.42<small class="">0.00%</small></td><td>0.680<small class="">0.00%</small></td><td class="rl-more">0.58</td><td class="rl-more">2.44</td><td class="rl-actions"><a href="/stock/HK/02880">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=000166" rel="nofollow"><b>申万宏源</b><span>000166 · 06806</span></a></th><td class="div-key">+144.1%</td><td>4.28<small class="">0.00%</small></td><td>2.050<small class="is-down">-0.49%</small></td><td class="rl-more">1.75</td><td class="rl-more">2.44</td><td class="rl-actions"><a href="/stock/HK/06806">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601633"><b>长城汽车</b><span>601633 · 02333</span></a></th><td class="div-key">+142.9%</td><td>11.77<small class="is-down">-2.32%</small></td><td>5.665<small class="is-down">-0.53%</small></td><td class="rl-more">4.84</td><td class="rl-more">2.43</td><td class="rl-actions"><a href="/stock/HK/02333">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600699"><b>均胜电子</b><span>600699 · 00699</span></a></th><td class="div-key">+142.6%</td><td>19.15<small class="is-down">-5.29%</small></td><td>9.230<small class="is-down">-3.55%</small></td><td class="rl-more">7.89</td><td class="rl-more">2.43</td><td class="rl-actions"><a href="/stock/HK/00699">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=002936" rel="nofollow"><b>郑州银行</b><span>002936 · 06196</span></a></th><td class="div-key">+138.0%</td><td>1.71<small class="">0.00%</small></td><td>0.840<small class="">0.00%</small></td><td class="rl-more">0.72</td><td class="rl-more">2.38</td><td class="rl-actions"><a href="/risk-check?market=HK&code=06196" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601618"><b>中国中冶</b><span>601618 · 01618</span></a></th><td class="div-key">+132.9%</td><td>2.53<small class="">0.00%</small></td><td>1.270<small class="is-down">-0.78%</small></td><td class="rl-more">1.09</td><td class="rl-more">2.33</td><td class="rl-actions"><a href="/stock/HK/01618">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002202"><b>金风科技</b><span>002202 · 02208</span></a></th><td class="div-key">+131.9%</td><td>13.12<small class="is-down">-1.13%</small></td><td>6.615<small class="is-up">+0.30%</small></td><td class="rl-more">5.66</td><td class="rl-more">2.32</td><td class="rl-actions"><a href="/stock/HK/02208">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300919"><b>中伟新材</b><span>300919 · 02579</span></a></th><td class="div-key">+126.4%</td><td>29.37<small class="is-down">-0.64%</small></td><td>15.17<small class="is-down">-1.24%</small></td><td class="rl-more">12.97</td><td class="rl-more">2.26</td><td class="rl-actions"><a href="/stock/HK/02579">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002130"><b>沃尔核材</b><span>002130 · 09981</span></a></th><td class="div-key">+123.8%</td><td>13.65<small class="is-down">-1.09%</small></td><td>7.130<small class="is-down">-0.35%</small></td><td class="rl-more">6.10</td><td class="rl-more">2.24</td><td class="rl-actions"><a href="/stock/HK/09981">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=001389" rel="nofollow"><b>广合科技</b><span>001389 · 01989</span></a></th><td class="div-key">+121.4%</td><td>87.10<small class="is-down">-3.22%</small></td><td>46.00<small class="is-down">-4.92%</small></td><td class="rl-more">39.34</td><td class="rl-more">2.21</td><td class="rl-actions"><a href="/stock/HK/01989">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688180"><b>君实生物</b><span>688180 · 01877</span></a></th><td class="div-key">+121.3%</td><td>26.14<small class="is-down">-1.73%</small></td><td>13.81<small class="is-up">+2.30%</small></td><td class="rl-more">11.81</td><td class="rl-more">2.21</td><td class="rl-actions"><a href="/stock/HK/01877">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300433"><b>蓝思科技</b><span>300433 · 06613</span></a></th><td class="div-key">+118.4%</td><td>23.31<small class="is-down">-2.55%</small></td><td>12.48<small class="is-up">+0.16%</small></td><td class="rl-more">10.67</td><td class="rl-more">2.18</td><td class="rl-actions"><a href="/stock/HK/06613">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688339"><b>亿华通</b><span>688339 · 02402</span></a></th><td class="div-key">+116.2%</td><td>12.74<small class="is-down">-2.00%</small></td><td>6.890<small class="is-down">-1.50%</small></td><td class="rl-more">5.89</td><td class="rl-more">2.16</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02402" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000898"><b>鞍钢股份</b><span>000898 · 00347</span></a></th><td class="div-key">+115.7%</td><td>1.67<small class="is-down">-1.76%</small></td><td>0.905<small class="">0.00%</small></td><td class="rl-more">0.77</td><td class="rl-more">2.16</td><td class="rl-actions"><a href="/risk-check?market=HK&code=00347" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=603127" rel="nofollow"><b>昭衍新药</b><span>603127 · 06127</span></a></th><td class="div-key">+113.3%</td><td>37.73<small class="is-down">-0.95%</small></td><td>20.68<small class="is-up">+2.78%</small></td><td class="rl-more">17.69</td><td class="rl-more">2.13</td><td class="rl-actions"><a href="/stock/HK/06127">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601038"><b>一拖股份</b><span>601038 · 00038</span></a></th><td class="div-key">+113.3%</td><td>13.84<small class="is-up">+0.14%</small></td><td>7.585<small class="is-down">-1.88%</small></td><td class="rl-more">6.49</td><td class="rl-more">2.13</td><td class="rl-actions"><a href="/risk-check?market=HK&code=00038" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600029"><b>南方航空</b><span>600029 · 01055</span></a></th><td class="div-key">+112.3%</td><td>5.13<small class="is-up">+1.79%</small></td><td>2.825<small class="is-up">+1.44%</small></td><td class="rl-more">2.42</td><td class="rl-more">2.12</td><td class="rl-actions"><a href="/stock/HK/01055">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601991"><b>大唐发电</b><span>601991 · 00991</span></a></th><td class="div-key">+109.6%</td><td>4.41<small class="is-up">+1.85%</small></td><td>2.460<small class="">0.00%</small></td><td class="rl-more">2.10</td><td class="rl-more">2.10</td><td class="rl-actions"><a href="/stock/HK/00991">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601808"><b>中海油服</b><span>601808 · 02883</span></a></th><td class="div-key">+107.4%</td><td>12.63<small class="is-up">+1.12%</small></td><td>7.120<small class="is-up">+3.04%</small></td><td class="rl-more">6.09</td><td class="rl-more">2.07</td><td class="rl-actions"><a href="/stock/HK/02883">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688236"><b>春立医疗</b><span>688236 · 01858</span></a></th><td class="div-key">+105.1%</td><td>12.63<small class="is-down">-1.02%</small></td><td>7.200<small class="is-down">-2.77%</small></td><td class="rl-more">6.16</td><td class="rl-more">2.05</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01858" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688796"><b>百奥赛图</b><span>688796 · 02315</span></a></th><td class="div-key">+104.6%</td><td>79.53<small class="is-down">-0.90%</small></td><td>45.44<small class="is-up">+0.35%</small></td><td class="rl-more">38.87</td><td class="rl-more">2.05</td><td class="rl-actions"><a href="/stock/HK/02315">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/301377"><b>鼎泰高科</b><span>301377 · 01377</span></a></th><td class="div-key">+104.4%</td><td>176.39<small class="is-down">-3.31%</small></td><td>100.90<small class="is-down">-4.36%</small></td><td class="rl-more">86.30</td><td class="rl-more">2.04</td><td class="rl-actions"><a href="/stock/HK/01377">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601111"><b>中国国航</b><span>601111 · 00753</span></a></th><td class="div-key">+103.2%</td><td>6.30<small class="is-up">+1.12%</small></td><td>3.625<small class="is-up">+1.26%</small></td><td class="rl-more">3.10</td><td class="rl-more">2.03</td><td class="rl-actions"><a href="/stock/HK/00753">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=603341" rel="nofollow"><b>龙旗科技</b><span>603341 · 09611</span></a></th><td class="div-key">+103.1%</td><td>32.65<small class="is-down">-0.52%</small></td><td>18.80<small class="is-down">-1.98%</small></td><td class="rl-more">16.08</td><td class="rl-more">2.03</td><td class="rl-actions"><a href="/stock/HK/09611">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/301308"><b>江波龙</b><span>301308 · 09976</span></a></th><td class="div-key">+102.2%</td><td>194.58<small class="is-down">-1.99%</small></td><td>112.50<small class="is-down">-2.26%</small></td><td class="rl-more">96.22</td><td class="rl-more">2.02</td><td class="rl-actions"><a href="/stock/HK/09976">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601995" rel="nofollow"><b>中金公司</b><span>601995 · 03908</span></a></th><td class="div-key">+102.1%</td><td>25.53<small class="is-down">-0.66%</small></td><td>14.77<small class="is-down">-0.27%</small></td><td class="rl-more">12.63</td><td class="rl-more">2.02</td><td class="rl-actions"><a href="/stock/HK/03908">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601811"><b>新华文轩</b><span>601811 · 00811</span></a></th><td class="div-key">+101.2%</td><td>14.65<small class="is-down">-0.41%</small></td><td>8.515<small class="is-down">-0.87%</small></td><td class="rl-more">7.28</td><td class="rl-more">2.01</td><td class="rl-actions"><a href="/stock/HK/00811">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688009"><b>中国通号</b><span>688009 · 03969</span></a></th><td class="div-key">+101.2%</td><td>5.17<small class="is-up">+0.58%</small></td><td>3.005<small class="is-up">+1.69%</small></td><td class="rl-more">2.57</td><td class="rl-more">2.01</td><td class="rl-actions"><a href="/stock/HK/03969">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601881" rel="nofollow"><b>中国银河</b><span>601881 · 06881</span></a></th><td class="div-key">+99.7%</td><td>10.94<small class="is-up">+0.74%</small></td><td>6.405<small class="is-down">-1.46%</small></td><td class="rl-more">5.48</td><td class="rl-more">2.00</td><td class="rl-actions"><a href="/stock/HK/06881">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300748"><b>金力永磁</b><span>300748 · 06680</span></a></th><td class="div-key">+98.4%</td><td>24.27<small class="is-up">+0.12%</small></td><td>14.30<small class="is-up">+1.78%</small></td><td class="rl-more">12.23</td><td class="rl-more">1.98</td><td class="rl-actions"><a href="/stock/HK/06680">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002460"><b>赣锋锂业</b><span>002460 · 01772</span></a></th><td class="div-key">+97.6%</td><td>33.64<small class="is-down">-0.91%</small></td><td>19.90<small class="is-up">+0.66%</small></td><td class="rl-more">17.02</td><td class="rl-more">1.98</td><td class="rl-actions"><a href="/stock/HK/01772">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603083"><b>剑桥科技</b><span>603083 · 06166</span></a></th><td class="div-key">+97.3%</td><td>100.57<small class="is-down">-4.54%</small></td><td>59.60<small class="is-down">-0.50%</small></td><td class="rl-more">50.98</td><td class="rl-more">1.97</td><td class="rl-actions"><a href="/stock/HK/06166">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002466"><b>天齐锂业</b><span>002466 · 09696</span></a></th><td class="div-key">+89.5%</td><td>32.55<small class="is-down">-1.09%</small></td><td>20.08<small class="is-down">-1.47%</small></td><td class="rl-more">17.17</td><td class="rl-more">1.90</td><td class="rl-actions"><a href="/stock/HK/09696">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688052"><b>纳芯微</b><span>688052 · 02676</span></a></th><td class="div-key">+87.5%</td><td>149.40<small class="is-down">-2.24%</small></td><td>93.15<small class="is-up">+0.65%</small></td><td class="rl-more">79.67</td><td class="rl-more">1.88</td><td class="rl-actions"><a href="/stock/HK/02676">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/301087"><b>可孚医疗</b><span>301087 · 01187</span></a></th><td class="div-key">+87.3%</td><td>50.69<small class="is-down">-1.95%</small></td><td>31.64<small class="is-down">-0.32%</small></td><td class="rl-more">27.06</td><td class="rl-more">1.87</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01187" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002487"><b>大金重工</b><span>002487 · 01081</span></a></th><td class="div-key">+86.3%</td><td>25.53<small class="is-down">-1.43%</small></td><td>16.02<small class="is-up">+0.56%</small></td><td class="rl-more">13.70</td><td class="rl-more">1.86</td><td class="rl-actions"><a href="/stock/HK/01081">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601728"><b>中国电信</b><span>601728 · 00728</span></a></th><td class="div-key">+85.4%</td><td>6.97<small class="is-up">+0.58%</small></td><td>4.395<small class="is-up">+0.57%</small></td><td class="rl-more">3.76</td><td class="rl-more">1.85</td><td class="rl-actions"><a href="/stock/HK/00728">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601127"><b>赛力斯</b><span>601127 · 09927</span></a></th><td class="div-key">+85.2%</td><td>41.98<small class="is-down">-2.87%</small></td><td>26.50<small class="is-down">-3.64%</small></td><td class="rl-more">22.66</td><td class="rl-more">1.85</td><td class="rl-actions"><a href="/stock/HK/09927">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688187"><b>时代电气</b><span>688187 · 03898</span></a></th><td class="div-key">+84.7%</td><td>49.66<small class="is-up">+3.70%</small></td><td>31.44<small class="is-up">+3.83%</small></td><td class="rl-more">26.89</td><td class="rl-more">1.85</td><td class="rl-actions"><a href="/stock/HK/03898">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600958"><b>东方证券</b><span>600958 · 03958</span></a></th><td class="div-key">+84.4%</td><td>7.73<small class="is-down">-0.13%</small></td><td>4.900<small class="is-down">-0.71%</small></td><td class="rl-more">4.19</td><td class="rl-more">1.84</td><td class="rl-actions"><a href="/stock/HK/03958">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601628"><b>中国人寿</b><span>601628 · 02628</span></a></th><td class="div-key">+83.2%</td><td>34.50<small class="is-up">+0.23%</small></td><td>22.02<small class="is-up">+0.73%</small></td><td class="rl-more">18.83</td><td class="rl-more">1.83</td><td class="rl-actions"><a href="/stock/HK/02628">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600332"><b>白云山</b><span>600332 · 00874</span></a></th><td class="div-key">+82.9%</td><td>19.30<small class="is-up">+0.31%</small></td><td>12.34<small class="is-up">+0.24%</small></td><td class="rl-more">10.55</td><td class="rl-more">1.83</td><td class="rl-actions"><a href="/stock/HK/00874">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601186"><b>中国铁建</b><span>601186 · 01186</span></a></th><td class="div-key">+81.6%</td><td>6.02<small class="is-down">-0.17%</small></td><td>3.875<small class="is-up">+0.52%</small></td><td class="rl-more">3.31</td><td class="rl-more">1.82</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01186" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601005" rel="nofollow"><b>重庆钢铁</b><span>601005 · 01053</span></a></th><td class="div-key">+80.9%</td><td>1.06<small class="">0.00%</small></td><td>0.685<small class="is-down">-0.72%</small></td><td class="rl-more">0.59</td><td class="rl-more">1.81</td><td class="rl-actions"><a href="/risk-check?market=HK&code=01053" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000002"><b>万科A</b><span>000002 · 02202</span></a></th><td class="div-key">+80.5%</td><td>2.98<small class="">0.00%</small></td><td>1.930<small class="is-up">+3.76%</small></td><td class="rl-more">1.65</td><td class="rl-more">1.80</td><td class="rl-actions"><a href="/stock/HK/02202">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002050"><b>三花智控</b><span>002050 · 02050</span></a></th><td class="div-key">+80.1%</td><td>34.16<small class="is-down">-3.83%</small></td><td>22.18<small class="is-down">-1.16%</small></td><td class="rl-more">18.97</td><td class="rl-more">1.80</td><td class="rl-actions"><a href="/stock/HK/02050">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300450"><b>先导智能</b><span>300450 · 00470</span></a></th><td class="div-key">+79.2%</td><td>29.50<small class="is-down">-1.27%</small></td><td>19.25<small class="is-up">+3.00%</small></td><td class="rl-more">16.46</td><td class="rl-more">1.79</td><td class="rl-actions"><a href="/stock/HK/00470">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688331"><b>荣昌生物</b><span>688331 · 09995</span></a></th><td class="div-key">+78.8%</td><td>95.79<small class="is-up">+0.69%</small></td><td>62.65<small class="is-up">+1.05%</small></td><td class="rl-more">53.59</td><td class="rl-more">1.79</td><td class="rl-actions"><a href="/stock/HK/09995">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688630"><b>芯碁微装</b><span>688630 · 09630</span></a></th><td class="div-key">+78.4%</td><td>277.63<small class="is-down">-2.72%</small></td><td>182.00<small class="is-down">-11.91%</small></td><td class="rl-more">155.66</td><td class="rl-more">1.78</td><td class="rl-actions"><a href="/stock/HK/09630">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601336"><b>新华保险</b><span>601336 · 01336</span></a></th><td class="div-key">+77.9%</td><td>52.14<small class="is-down">-0.48%</small></td><td>34.26<small class="is-up">+0.65%</small></td><td class="rl-more">29.30</td><td class="rl-more">1.78</td><td class="rl-actions"><a href="/stock/HK/01336">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600188"><b>兖矿能源</b><span>600188 · 01171</span></a></th><td class="div-key">+77.6%</td><td>18.05<small class="is-up">+0.06%</small></td><td>11.88<small class="is-up">+0.85%</small></td><td class="rl-more">10.16</td><td class="rl-more">1.78</td><td class="rl-actions"><a href="/stock/HK/01171">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601333"><b>广深铁路</b><span>601333 · 00525</span></a></th><td class="div-key">+76.3%</td><td>3.19<small class="is-up">+0.63%</small></td><td>2.115<small class="is-up">+0.24%</small></td><td class="rl-more">1.81</td><td class="rl-more">1.76</td><td class="rl-actions"><a href="/stock/HK/00525">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=688062" rel="nofollow"><b>迈威生物</b><span>688062 · 02493</span></a></th><td class="div-key">+76.0%</td><td>21.29<small class="is-down">-1.44%</small></td><td>14.14<small class="is-down">-3.68%</small></td><td class="rl-more">12.09</td><td class="rl-more">1.76</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02493" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601390"><b>中国中铁</b><span>601390 · 00390</span></a></th><td class="div-key">+75.9%</td><td>4.37<small class="">0.00%</small></td><td>2.905<small class="is-up">+0.35%</small></td><td class="rl-more">2.48</td><td class="rl-more">1.76</td><td class="rl-actions"><a href="/stock/HK/00390">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002803"><b>吉宏股份</b><span>002803 · 02603</span></a></th><td class="div-key">+75.2%</td><td>13.04<small class="is-down">-0.61%</small></td><td>8.700<small class="is-down">-0.29%</small></td><td class="rl-more">7.44</td><td class="rl-more">1.75</td><td class="rl-actions"><a href="/risk-check?market=HK&code=02603" rel="nofollow">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600362"><b>江西铜业</b><span>600362 · 00358</span></a></th><td class="div-key">+74.9%</td><td>29.48<small class="is-down">-1.11%</small></td><td>19.71<small class="is-up">+1.28%</small></td><td class="rl-more">16.86</td><td class="rl-more">1.75</td><td class="rl-actions"><a href="/stock/HK/00358">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601598"><b>中国外运</b><span>601598 · 00598</span></a></th><td class="div-key">+74.8%</td><td>7.25<small class="is-up">+0.83%</small></td><td>4.850<small class="is-up">+1.78%</small></td><td class="rl-more">4.15</td><td class="rl-more">1.75</td><td class="rl-actions"><a href="/stock/HK/00598">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600801"><b>华新建材</b><span>600801 · 06655</span></a></th><td class="div-key">+73.3%</td><td>27.14<small class="is-down">-0.77%</small></td><td>18.31<small class="is-down">-0.49%</small></td><td class="rl-more">15.66</td><td class="rl-more">1.73</td><td class="rl-actions"><a href="/stock/HK/06655">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600547"><b>山东黄金</b><span>600547 · 01787</span></a></th><td class="div-key">+72.8%</td><td>25.05<small class="is-down">-1.34%</small></td><td>16.95<small class="is-down">-1.85%</small></td><td class="rl-more">14.50</td><td class="rl-more">1.73</td><td class="rl-actions"><a href="/stock/HK/01787">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600115"><b>中国东航</b><span>600115 · 00670</span></a></th><td class="div-key">+66.6%</td><td>3.59<small class="is-up">+1.13%</small></td><td>2.520<small class="is-up">+0.60%</small></td><td class="rl-more">2.15</td><td class="rl-more">1.67</td><td class="rl-actions"><a href="/stock/HK/00670">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600875"><b>东方电气</b><span>600875 · 01072</span></a></th><td class="div-key">+65.8%</td><td>20.33<small class="is-down">-0.59%</small></td><td>14.34<small class="is-down">-0.97%</small></td><td class="rl-more">12.27</td><td class="rl-more">1.66</td><td class="rl-actions"><a href="/stock/HK/01072">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000063"><b>中兴通讯</b><span>000063 · 00763</span></a></th><td class="div-key">+65.0%</td><td>27.67<small class="is-up">+0.58%</small></td><td>19.61<small class="is-up">+1.45%</small></td><td class="rl-more">16.77</td><td class="rl-more">1.65</td><td class="rl-actions"><a href="/stock/HK/00763">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601319"><b>中国人保</b><span>601319 · 01339</span></a></th><td class="div-key">+62.4%</td><td>6.93<small class="is-down">-0.43%</small></td><td>4.990<small class="is-up">+1.22%</small></td><td class="rl-more">4.27</td><td class="rl-more">1.62</td><td class="rl-actions"><a href="/stock/HK/01339">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300347"><b>泰格医药</b><span>300347 · 03347</span></a></th><td class="div-key">+61.3%</td><td>41.50<small class="is-down">-0.60%</small></td><td>30.08<small class="is-down">-0.07%</small></td><td class="rl-more">25.73</td><td class="rl-more">1.61</td><td class="rl-actions"><a href="/stock/HK/03347">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300759"><b>康龙化成</b><span>300759 · 03759</span></a></th><td class="div-key">+61.1%</td><td>47.49<small class="is-up">+3.69%</small></td><td>34.46<small class="is-up">+3.92%</small></td><td class="rl-more">29.47</td><td class="rl-more">1.61</td><td class="rl-actions"><a href="/stock/HK/03759">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600938"><b>中国海油</b><span>600938 · 00883</span></a></th><td class="div-key">+60.8%</td><td>29.79<small class="">0.00%</small></td><td>21.66<small class="is-up">+1.40%</small></td><td class="rl-more">18.53</td><td class="rl-more">1.61</td><td class="rl-actions"><a href="/stock/HK/00883">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600196"><b>复星医药</b><span>600196 · 02196</span></a></th><td class="div-key">+59.7%</td><td>21.08<small class="is-down">-0.09%</small></td><td>15.43<small class="is-down">-0.45%</small></td><td class="rl-more">13.20</td><td class="rl-more">1.60</td><td class="rl-actions"><a href="/stock/HK/02196">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002594"><b>比亚迪</b><span>002594 · 01211</span></a></th><td class="div-key">+58.4%</td><td>74.45<small class="is-down">-0.19%</small></td><td>54.95<small class="is-down">-0.63%</small></td><td class="rl-more">47.00</td><td class="rl-more">1.58</td><td class="rl-actions"><a href="/stock/HK/01211">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=600999" rel="nofollow"><b>招商证券</b><span>600999 · 06099</span></a></th><td class="div-key">+58.0%</td><td>15.24<small class="is-down">-0.13%</small></td><td>11.28<small class="is-down">-0.09%</small></td><td class="rl-more">9.65</td><td class="rl-more">1.58</td><td class="rl-actions"><a href="/stock/HK/06099">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603501"><b>豪威集团</b><span>603501 · 00501</span></a></th><td class="div-key">+56.7%</td><td>80.08<small class="is-down">-2.85%</small></td><td>59.75<small class="is-down">-1.57%</small></td><td class="rl-more">51.10</td><td class="rl-more">1.57</td><td class="rl-actions"><a href="/stock/HK/00501">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601326" rel="nofollow"><b>秦港股份</b><span>601326 · 03369</span></a></th><td class="div-key">+56.6%</td><td>3.51<small class="is-up">+2.03%</small></td><td>2.620<small class="is-down">-0.19%</small></td><td class="rl-more">2.24</td><td class="rl-more">1.57</td><td class="rl-actions"><a href="/stock/HK/03369">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601898"><b>中煤能源</b><span>601898 · 01898</span></a></th><td class="div-key">+56.6%</td><td>14.08<small class="is-down">-0.14%</small></td><td>10.51<small class="is-up">+0.38%</small></td><td class="rl-more">8.99</td><td class="rl-more">1.57</td><td class="rl-actions"><a href="/stock/HK/01898">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600941"><b>中国移动</b><span>600941 · 00941</span></a></th><td class="div-key">+55.2%</td><td>103.52<small class="is-up">+0.37%</small></td><td>78.00<small class="is-up">+0.84%</small></td><td class="rl-more">66.71</td><td class="rl-more">1.55</td><td class="rl-actions"><a href="/stock/HK/00941">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601211"><b>国泰海通</b><span>601211 · 02611</span></a></th><td class="div-key">+54.8%</td><td>14.91<small class="is-down">-0.40%</small></td><td>11.26<small class="is-down">-0.53%</small></td><td class="rl-more">9.63</td><td class="rl-more">1.55</td><td class="rl-actions"><a href="/stock/HK/02611">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601857"><b>中国石油</b><span>601857 · 00857</span></a></th><td class="div-key">+54.8%</td><td>12.33<small class="is-up">+1.90%</small></td><td>9.310<small class="is-up">+1.64%</small></td><td class="rl-more">7.96</td><td class="rl-more">1.55</td><td class="rl-actions"><a href="/stock/HK/00857">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601600"><b>中国铝业</b><span>601600 · 02600</span></a></th><td class="div-key">+53.2%</td><td>7.84<small class="is-up">+0.77%</small></td><td>5.985<small class="is-up">+1.01%</small></td><td class="rl-more">5.12</td><td class="rl-more">1.53</td><td class="rl-actions"><a href="/stock/HK/02600">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601888"><b>中国中免</b><span>601888 · 01880</span></a></th><td class="div-key">+51.9%</td><td>52.27<small class="is-up">+1.22%</small></td><td>40.24<small class="is-up">+0.50%</small></td><td class="rl-more">34.42</td><td class="rl-more">1.52</td><td class="rl-actions"><a href="/stock/HK/01880">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601107" rel="nofollow"><b>四川成渝</b><span>601107 · 00107</span></a></th><td class="div-key">+50.8%</td><td>6.83<small class="is-up">+0.59%</small></td><td>5.295<small class="is-up">+1.92%</small></td><td class="rl-more">4.53</td><td class="rl-more">1.51</td><td class="rl-actions"><a href="/stock/HK/00107">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601298"><b>青岛港</b><span>601298 · 06198</span></a></th><td class="div-key">+50.5%</td><td>10.81<small class="is-up">+1.50%</small></td><td>8.400<small class="is-up">+3.07%</small></td><td class="rl-more">7.18</td><td class="rl-more">1.50</td><td class="rl-actions"><a href="/stock/HK/06198">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300661"><b>圣邦股份</b><span>300661 · 03661</span></a></th><td class="div-key">+50.5%</td><td>72.00<small class="is-up">+0.26%</small></td><td>55.95<small class="is-down">-0.89%</small></td><td class="rl-more">47.85</td><td class="rl-more">1.50</td><td class="rl-actions"><a href="/stock/HK/03661">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000921"><b>海信家电</b><span>000921 · 00921</span></a></th><td class="div-key">+50.2%</td><td>24.89<small class="is-down">-0.28%</small></td><td>19.37<small class="is-down">-0.67%</small></td><td class="rl-more">16.57</td><td class="rl-more">1.50</td><td class="rl-actions"><a href="/stock/HK/00921">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601963" rel="nofollow"><b>重庆银行</b><span>601963 · 01963</span></a></th><td class="div-key">+48.7%</td><td>10.34<small class="is-down">-0.48%</small></td><td>8.130<small class="is-up">+0.93%</small></td><td class="rl-more">6.95</td><td class="rl-more">1.49</td><td class="rl-actions"><a href="/stock/HK/01963">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600377"><b>宁沪高速</b><span>600377 · 00177</span></a></th><td class="div-key">+48.7%</td><td>14.05<small class="is-up">+0.29%</small></td><td>11.05<small class="is-up">+2.50%</small></td><td class="rl-more">9.45</td><td class="rl-more">1.49</td><td class="rl-actions"><a href="/stock/HK/00177">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601717"><b>中创智领</b><span>601717 · 00564</span></a></th><td class="div-key">+47.9%</td><td>16.08<small class="is-up">+1.84%</small></td><td>12.71<small class="is-up">+0.32%</small></td><td class="rl-more">10.87</td><td class="rl-more">1.48</td><td class="rl-actions"><a href="/stock/HK/00564">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603288"><b>海天味业</b><span>603288 · 03288</span></a></th><td class="div-key">+47.6%</td><td>35.70<small class="is-up">+0.90%</small></td><td>28.28<small class="is-down">-0.07%</small></td><td class="rl-more">24.19</td><td class="rl-more">1.48</td><td class="rl-actions"><a href="/stock/HK/03288">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002821"><b>凯莱英</b><span>002821 · 06821</span></a></th><td class="div-key">+47.2%</td><td>143.43<small class="is-down">-0.06%</small></td><td>113.90<small class="is-up">+1.06%</small></td><td class="rl-more">97.42</td><td class="rl-more">1.47</td><td class="rl-actions"><a href="/stock/HK/06821">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600028"><b>中国石化</b><span>600028 · 00386</span></a></th><td class="div-key">+47.2%</td><td>5.67<small class="is-up">+1.25%</small></td><td>4.505<small class="is-up">+1.12%</small></td><td class="rl-more">3.85</td><td class="rl-more">1.47</td><td class="rl-actions"><a href="/stock/HK/00386">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603296"><b>华勤技术</b><span>603296 · 03296</span></a></th><td class="div-key">+46.4%</td><td>68.85<small class="is-up">+2.98%</small></td><td>55.00<small class="is-up">+5.16%</small></td><td class="rl-more">47.04</td><td class="rl-more">1.46</td><td class="rl-actions"><a href="/stock/HK/03296">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=002948" rel="nofollow"><b>青岛银行</b><span>002948 · 03866</span></a></th><td class="div-key">+46.4%</td><td>6.65<small class="is-down">-0.75%</small></td><td>5.310<small class="is-up">+0.47%</small></td><td class="rl-more">4.54</td><td class="rl-more">1.46</td><td class="rl-actions"><a href="/stock/HK/03866">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000776"><b>广发证券</b><span>000776 · 01776</span></a></th><td class="div-key">+46.0%</td><td>19.05<small class="is-up">+0.42%</small></td><td>15.26<small class="is-up">+0.07%</small></td><td class="rl-more">13.05</td><td class="rl-more">1.46</td><td class="rl-actions"><a href="/stock/HK/01776">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600548"><b>深高速</b><span>600548 · 00548</span></a></th><td class="div-key">+45.9%</td><td>8.56<small class="is-up">+1.18%</small></td><td>6.860<small class="is-down">-0.44%</small></td><td class="rl-more">5.87</td><td class="rl-more">1.46</td><td class="rl-actions"><a href="/stock/HK/00548">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600030"><b>中信证券</b><span>600030 · 06030</span></a></th><td class="div-key">+45.7%</td><td>25.15<small class="is-down">-0.16%</small></td><td>20.18<small class="is-down">-0.59%</small></td><td class="rl-more">17.26</td><td class="rl-more">1.46</td><td class="rl-actions"><a href="/stock/HK/06030">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601088"><b>中国神华</b><span>601088 · 01088</span></a></th><td class="div-key">+45.3%</td><td>50.99<small class="is-up">+1.57%</small></td><td>41.04<small class="is-up">+0.10%</small></td><td class="rl-more">35.10</td><td class="rl-more">1.45</td><td class="rl-actions"><a href="/stock/HK/01088">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601916" rel="nofollow"><b>浙商银行</b><span>601916 · 02016</span></a></th><td class="div-key">+45.3%</td><td>2.97<small class="is-down">-0.34%</small></td><td>2.390<small class="is-up">+1.27%</small></td><td class="rl-more">2.04</td><td class="rl-more">1.45</td><td class="rl-actions"><a href="/stock/HK/02016">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603345"><b>安井食品</b><span>603345 · 02648</span></a></th><td class="div-key">+44.8%</td><td>92.72<small class="is-up">+0.99%</small></td><td>74.85<small class="is-up">+0.27%</small></td><td class="rl-more">64.02</td><td class="rl-more">1.45</td><td class="rl-actions"><a href="/stock/HK/02648">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601688"><b>华泰证券</b><span>601688 · 06886</span></a></th><td class="div-key">+44.1%</td><td>16.85<small class="is-up">+0.42%</small></td><td>13.67<small class="is-up">+0.15%</small></td><td class="rl-more">11.69</td><td class="rl-more">1.44</td><td class="rl-actions"><a href="/stock/HK/06886">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600027"><b>华电国际</b><span>600027 · 01071</span></a></th><td class="div-key">+43.2%</td><td>5.04<small class="is-down">-0.20%</small></td><td>4.115<small class="is-down">-0.12%</small></td><td class="rl-more">3.52</td><td class="rl-more">1.43</td><td class="rl-actions"><a href="/stock/HK/01071">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600011"><b>华能国际</b><span>600011 · 00902</span></a></th><td class="div-key">+42.7%</td><td>7.51<small class="is-up">+0.27%</small></td><td>6.155<small class="is-up">+1.07%</small></td><td class="rl-more">5.26</td><td class="rl-more">1.43</td><td class="rl-actions"><a href="/stock/HK/00902">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300866"><b>安克创新</b><span>300866 · 00668</span></a></th><td class="div-key">+40.6%</td><td>121.80<small class="is-up">+0.46%</small></td><td>101.30<small class="is-up">+1.20%</small></td><td class="rl-more">86.64</td><td class="rl-more">1.41</td><td class="rl-actions"><a href="/stock/HK/00668">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000039"><b>中集集团</b><span>000039 · 02039</span></a></th><td class="div-key">+39.8%</td><td>10.19<small class="is-up">+0.10%</small></td><td>8.525<small class="is-up">+0.47%</small></td><td class="rl-more">7.29</td><td class="rl-more">1.40</td><td class="rl-actions"><a href="/stock/HK/02039">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601601"><b>中国太保</b><span>601601 · 02601</span></a></th><td class="div-key">+39.6%</td><td>31.03<small class="is-down">-1.49%</small></td><td>25.98<small class="is-up">+0.15%</small></td><td class="rl-more">22.22</td><td class="rl-more">1.40</td><td class="rl-actions"><a href="/stock/HK/02601">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300408"><b>三环集团</b><span>300408 · 06951</span></a></th><td class="div-key">+39.5%</td><td>68.00<small class="is-down">-2.28%</small></td><td>57.00<small class="is-down">-5.94%</small></td><td class="rl-more">48.75</td><td class="rl-more">1.40</td><td class="rl-actions"><a href="/stock/HK/06951">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601988"><b>中国银行</b><span>601988 · 03988</span></a></th><td class="div-key">+38.4%</td><td>6.84<small class="is-up">+1.18%</small></td><td>5.780<small class="is-up">+0.96%</small></td><td class="rl-more">4.94</td><td class="rl-more">1.38</td><td class="rl-actions"><a href="/stock/HK/03988">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688249"><b>晶合集成</b><span>688249 · 02249</span></a></th><td class="div-key">+37.8%</td><td>27.48<small class="is-up">+1.66%</small></td><td>23.32<small class="is-down">-3.64%</small></td><td class="rl-more">19.95</td><td class="rl-more">1.38</td><td class="rl-actions"><a href="/stock/HK/02249">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601766"><b>中国中车</b><span>601766 · 01766</span></a></th><td class="div-key">+36.4%</td><td>6.83<small class="is-up">+1.34%</small></td><td>5.855<small class="is-up">+0.69%</small></td><td class="rl-more">5.01</td><td class="rl-more">1.36</td><td class="rl-actions"><a href="/stock/HK/01766">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600031"><b>三一重工</b><span>600031 · 06031</span></a></th><td class="div-key">+35.9%</td><td>17.65<small class="is-up">+0.28%</small></td><td>15.19<small class="is-up">+1.47%</small></td><td class="rl-more">12.99</td><td class="rl-more">1.36</td><td class="rl-actions"><a href="/stock/HK/06031">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/605499"><b>东鹏饮料</b><span>605499 · 09980</span></a></th><td class="div-key">+35.8%</td><td>117.64<small class="is-up">+0.14%</small></td><td>101.30<small class="is-up">+1.30%</small></td><td class="rl-more">86.64</td><td class="rl-more">1.36</td><td class="rl-actions"><a href="/stock/HK/09980">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=600016" rel="nofollow"><b>民生银行</b><span>600016 · 01988</span></a></th><td class="div-key">+35.3%</td><td>3.43<small class="is-down">-0.29%</small></td><td>2.965<small class="is-up">+0.68%</small></td><td class="rl-more">2.54</td><td class="rl-more">1.35</td><td class="rl-actions"><a href="/stock/HK/01988">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601998"><b>中信银行</b><span>601998 · 00998</span></a></th><td class="div-key">+35.3%</td><td>9.26<small class="is-up">+0.22%</small></td><td>8.000<small class="is-up">+1.14%</small></td><td class="rl-more">6.84</td><td class="rl-more">1.35</td><td class="rl-actions"><a href="/stock/HK/00998">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600988"><b>赤峰黄金</b><span>600988 · 06693</span></a></th><td class="div-key">+34.5%</td><td>39.11<small class="is-down">-0.53%</small></td><td>34.00<small class="is-down">-0.29%</small></td><td class="rl-more">29.08</td><td class="rl-more">1.34</td><td class="rl-actions"><a href="/stock/HK/06693">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601939"><b>建设银行</b><span>601939 · 00939</span></a></th><td class="div-key">+34.5%</td><td>11.55<small class="is-up">+1.14%</small></td><td>10.04<small class="is-up">+1.57%</small></td><td class="rl-more">8.59</td><td class="rl-more">1.34</td><td class="rl-actions"><a href="/stock/HK/00939">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000157"><b>中联重科</b><span>000157 · 01157</span></a></th><td class="div-key">+33.8%</td><td>6.14<small class="is-up">+0.49%</small></td><td>5.365<small class="is-down">-1.20%</small></td><td class="rl-more">4.59</td><td class="rl-more">1.34</td><td class="rl-actions"><a href="/stock/HK/01157">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601398"><b>工商银行</b><span>601398 · 01398</span></a></th><td class="div-key">+33.6%</td><td>8.73<small class="is-up">+0.46%</small></td><td>7.640<small class="is-up">+1.53%</small></td><td class="rl-more">6.53</td><td class="rl-more">1.34</td><td class="rl-actions"><a href="/stock/HK/01398">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603993"><b>洛阳钼业</b><span>603993 · 03993</span></a></th><td class="div-key">+31.9%</td><td>12.53<small class="is-up">+0.24%</small></td><td>11.11<small class="is-up">+2.59%</small></td><td class="rl-more">9.50</td><td class="rl-more">1.32</td><td class="rl-actions"><a href="/stock/HK/03993">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600026"><b>中远海能</b><span>600026 · 01138</span></a></th><td class="div-key">+31.8%</td><td>16.30<small class="is-up">+0.31%</small></td><td>14.46<small class="is-up">+1.69%</small></td><td class="rl-more">12.37</td><td class="rl-more">1.32</td><td class="rl-actions"><a href="/stock/HK/01138">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002714"><b>牧原股份</b><span>002714 · 02714</span></a></th><td class="div-key">+31.7%</td><td>42.30<small class="is-down">-2.11%</small></td><td>37.56<small class="is-down">-2.54%</small></td><td class="rl-more">32.13</td><td class="rl-more">1.32</td><td class="rl-actions"><a href="/stock/HK/02714">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002352"><b>顺丰控股</b><span>002352 · 06936</span></a></th><td class="div-key">+31.5%</td><td>33.47<small class="is-up">+0.81%</small></td><td>29.76<small class="">0.00%</small></td><td class="rl-more">25.45</td><td class="rl-more">1.31</td><td class="rl-actions"><a href="/stock/HK/06936">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300476"><b>胜宏科技</b><span>300476 · 02476</span></a></th><td class="div-key">+31.0%</td><td>129.46<small class="is-down">-1.55%</small></td><td>115.50<small class="is-up">+5.67%</small></td><td class="rl-more">98.79</td><td class="rl-more">1.31</td><td class="rl-actions"><a href="/stock/HK/02476">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601288"><b>农业银行</b><span>601288 · 01288</span></a></th><td class="div-key">+30.7%</td><td>7.38<small class="is-up">+0.82%</small></td><td>6.600<small class="is-up">+0.92%</small></td><td class="rl-more">5.64</td><td class="rl-more">1.31</td><td class="rl-actions"><a href="/stock/HK/01288">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/002475"><b>立讯精密</b><span>002475 · 02475</span></a></th><td class="div-key">+27.7%</td><td>49.00<small class="is-up">+0.22%</small></td><td>44.88<small class="is-up">+0.13%</small></td><td class="rl-more">38.39</td><td class="rl-more">1.28</td><td class="rl-actions"><a href="/stock/HK/02475">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/risk-check?code=601818" rel="nofollow"><b>光大银行</b><span>601818 · 06818</span></a></th><td class="div-key">+27.1%</td><td>3.18<small class="is-down">-0.31%</small></td><td>2.925<small class="is-down">-1.18%</small></td><td class="rl-more">2.50</td><td class="rl-more">1.27</td><td class="rl-actions"><a href="/stock/HK/06818">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601318"><b>中国平安</b><span>601318 · 02318</span></a></th><td class="div-key">+26.5%</td><td>53.69<small class="is-up">+0.43%</small></td><td>49.62<small class="is-up">+0.20%</small></td><td class="rl-more">42.44</td><td class="rl-more">1.26</td><td class="rl-actions"><a href="/stock/HK/02318">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600660"><b>福耀玻璃</b><span>600660 · 03606</span></a></th><td class="div-key">+26.1%</td><td>57.00<small class="is-up">+1.75%</small></td><td>52.85<small class="is-up">+2.32%</small></td><td class="rl-more">45.20</td><td class="rl-more">1.26</td><td class="rl-actions"><a href="/stock/HK/03606">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688235"><b>百济神州</b><span>688235 · 06160</span></a></th><td class="div-key">+23.7%</td><td>289.68<small class="is-up">+0.69%</small></td><td>273.80<small class="is-up">+2.16%</small></td><td class="rl-more">234.18</td><td class="rl-more">1.24</td><td class="rl-actions"><a href="/stock/HK/06160">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601658"><b>邮储银行</b><span>601658 · 01658</span></a></th><td class="div-key">+23.6%</td><td>5.58<small class="is-up">+1.27%</small></td><td>5.280<small class="is-up">+0.96%</small></td><td class="rl-more">4.52</td><td class="rl-more">1.24</td><td class="rl-actions"><a href="/stock/HK/01658">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600690"><b>海尔智家</b><span>600690 · 06690</span></a></th><td class="div-key">+23.5%</td><td>23.40<small class="is-up">+0.82%</small></td><td>22.16<small class="is-up">+0.45%</small></td><td class="rl-more">18.95</td><td class="rl-more">1.24</td><td class="rl-actions"><a href="/stock/HK/06690">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300223"><b>君正股份</b><span>300223 · 03223</span></a></th><td class="div-key">+21.7%</td><td>89.55<small class="is-down">-2.28%</small></td><td>86.00<small class="is-up">+1.18%</small></td><td class="rl-more">73.56</td><td class="rl-more">1.22</td><td class="rl-actions"><a href="/stock/HK/03223">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601328"><b>交通银行</b><span>601328 · 03328</span></a></th><td class="div-key">+21.0%</td><td>8.61<small class="is-up">+1.77%</small></td><td>8.320<small class="is-up">+2.02%</small></td><td class="rl-more">7.12</td><td class="rl-more">1.21</td><td class="rl-actions"><a href="/stock/HK/03328">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600585"><b>海螺水泥</b><span>600585 · 00914</span></a></th><td class="div-key">+20.4%</td><td>17.86<small class="is-up">+0.39%</small></td><td>17.34<small class="is-down">-0.23%</small></td><td class="rl-more">14.83</td><td class="rl-more">1.20</td><td class="rl-actions"><a href="/stock/HK/00914">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601919"><b>中远海控</b><span>601919 · 01919</span></a></th><td class="div-key">+20.4%</td><td>17.74<small class="is-up">+2.31%</small></td><td>17.22<small class="is-up">+3.11%</small></td><td class="rl-more">14.73</td><td class="rl-more">1.20</td><td class="rl-actions"><a href="/stock/HK/01919">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600276"><b>恒瑞医药</b><span>600276 · 01276</span></a></th><td class="div-key">+19.1%</td><td>45.60<small class="is-up">+0.11%</small></td><td>44.76<small class="is-up">+0.22%</small></td><td class="rl-more">38.28</td><td class="rl-more">1.19</td><td class="rl-actions"><a href="/stock/HK/01276">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/601899"><b>紫金矿业</b><span>601899 · 02899</span></a></th><td class="div-key">+16.9%</td><td>25.04<small class="is-down">-0.83%</small></td><td>25.04<small class="is-up">+0.81%</small></td><td class="rl-more">21.42</td><td class="rl-more">1.17</td><td class="rl-actions"><a href="/stock/HK/02899">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000333"><b>美的集团</b><span>000333 · 00300</span></a></th><td class="div-key">+6.9%</td><td>93.30<small class="is-up">+0.83%</small></td><td>102.00<small class="is-up">+0.99%</small></td><td class="rl-more">87.24</td><td class="rl-more">1.07</td><td class="rl-actions"><a href="/stock/HK/00300">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/000338"><b>潍柴动力</b><span>000338 · 02338</span></a></th><td class="div-key">+6.8%</td><td>19.31<small class="is-down">-0.26%</small></td><td>21.14<small class="is-up">+1.25%</small></td><td class="rl-more">18.08</td><td class="rl-more">1.07</td><td class="rl-actions"><a href="/stock/HK/02338">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603986"><b>兆易创新</b><span>603986 · 03986</span></a></th><td class="div-key">+4.0%</td><td>225.12<small class="is-down">-0.81%</small></td><td>253.00<small class="is-down">-1.48%</small></td><td class="rl-more">216.39</td><td class="rl-more">1.04</td><td class="rl-actions"><a href="/stock/HK/03986">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/688008"><b>澜起科技</b><span>688008 · 06809</span></a></th><td class="div-key">+0.7%</td><td>149.58<small class="is-down">-0.25%</small></td><td>173.60<small class="is-down">-2.09%</small></td><td class="rl-more">148.48</td><td class="rl-more">1.01</td><td class="rl-actions"><a href="/stock/HK/06809">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300308"><b>中际旭创</b><span>300308 · 03308</span></a></th><td class="div-key">-1.0%</td><td>452.00<small class="is-down">-1.31%</small></td><td>534.00<small class="is-down">-2.91%</small></td><td class="rl-more">456.73</td><td class="rl-more">0.99</td><td class="rl-actions"><a href="/stock/HK/03308">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/600036"><b>招商银行</b><span>600036 · 03968</span></a></th><td class="div-key">-2.5%</td><td>42.78<small class="is-up">+1.28%</small></td><td>51.30<small class="is-up">+2.09%</small></td><td class="rl-more">43.88</td><td class="rl-more">0.97</td><td class="rl-actions"><a href="/stock/HK/03968">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/603259"><b>药明康德</b><span>603259 · 02359</span></a></th><td class="div-key">-6.2%</td><td>153.50<small class="is-up">+1.86%</small></td><td>191.30<small class="is-up">+0.74%</small></td><td class="rl-more">163.62</td><td class="rl-more">0.94</td><td class="rl-actions"><a href="/stock/HK/02359">H 股</a></td></tr>
+        <tr><th scope="row"><a href="/stock/A/300750"><b>宁德时代</b><span>300750 · 03750</span></a></th><td class="div-key">-19.5%</td><td>205.30<small class="is-down">-0.69%</small></td><td>298.20<small class="is-down">-1.52%</small></td><td class="rl-more">255.05</td><td class="rl-more">0.81</td><td class="rl-actions"><a href="/stock/HK/03750">H 股</a></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="risk-how" aria-label="怎么看这张榜">
+      <h2>AH 溢价为什么长期存在</h2>
+      <ul>
+        <li><b>两个市场的投资者不同</b>：A 股以内地投资者为主，H 股以国际机构为主，两边对同一家公司的估值习惯、风险偏好和资金成本不一样。</li>
+        <li><b>A 股和 H 股不能自由转换</b>：同一家公司的 A 股和 H 股是不同的股份类别，不能直接互换，价差没法靠套利抹平。港股通能让内地资金买 H 股，但有门槛（资产 50 万元），也不能反向把 H 股换成 A 股。</li>
+        <li><b>港股通的红利税</b>：内地个人通过港股通拿 H 股股息一般按 20% 缴税，持有超过一年的 A 股分红免税，高股息股的 H 股折价常常更大。</li>
+        <li><b>流动性和汇率</b>：很多中小公司的 H 股成交清淡，股价对价格的发现不充分；港元和人民币的汇率变化也会改变折算后的价差。</li>
+        <li>溢价高不等于 H 股“便宜”、A 股“贵”，价差可能多年都不收敛；H 股反过来比 A 股贵的，常见于外资偏爱的行业龙头。这张榜只是事实的对照，不是买卖建议。</li>
+        <li>配对方法：按两边的股票简称配对，简称差别大的人工补上，同名但不是同一家公司的（如中国联通、中国重汽）已排除；A/H 比价不在 0.3 到 8 倍之间的视为配错、不列。港股的交易规则见<a href="/trading-rules/hk-stocks">港股交易规则</a>，三地的区别见<a href="/trading-rules/a-hk-us">A 股、港股、美股的区别</a>。</li>
+      </ul>
+    </section>
+    <p class="concept-disclaimer">本页是公开行情数据的机械计算，不是对任何证券的评价，不构成投资建议。行情可能延迟，请以交易所和券商为准。</p>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-grid">
+      <div class="site-footer-col" data-footer-group="pulse">
+        <h3>盘面与事件</h3>
+        <div class="site-footer-links">
+          <a href="/daily-recap">盘后复盘</a>
+          <a href="/daily-topics">每日热点</a>
+          <a href="/event-tracker">热点追踪</a>
+          <a href="/trending" data-zh-only>最强概念</a>
+          <a href="/sector-crowding">资金与拥挤度</a>
+          <a href="/limit-up" data-zh-only>今日涨停</a>
+          <a href="/limit-down" data-zh-only>今日跌停</a>
+          <a href="/us-gainers">港美股异动</a>
+          <a href="/commodities" data-zh-only>商品异动</a>
+          <a href="/kol-radar">大V观点智库</a>
+          <a href="/events" data-zh-only>宏观事件</a>
+        </div>
+      </div>
+      <div class="site-footer-col" data-footer-group="macro">
+        <h3>归因、推演与宏观</h3>
+        <div class="site-footer-links">
+          <a href="/why">为什么</a>
+          <a href="/if-then">如果—那么</a>
+          <a href="/anomaly-events">异常事件</a>
+          <a href="/macro-impacts" data-zh-only>宏观影响地图</a>
+          <a href="/policy-predictions">宏观政策预测</a>
+          <a href="/sector-rotation">板块轮动预测</a>
+          <a href="/research">大宗与宏观量化</a>
+          <a href="/macro-data" data-zh-only>宏观数据速查</a>
+          <a href="/rates">利率与国债收益率</a>
+          <a href="/events/fomc">美联储议息日程</a>
+          <a href="/events/lpr">LPR 公布时间表</a>
+          <a href="/fx" data-zh-only>今日汇率</a>
+        </div>
+      </div>
+      <div class="site-footer-col" data-footer-group="screening">
+        <h3>选股榜单与产业</h3>
+        <div class="site-footer-links">
+          <a href="/smart-screener">AI智能选股</a>
+          <a href="/rankings" data-zh-only>股票榜单中心</a>
+          <a href="/concepts">概念龙头</a>
+          <a href="/industry-chains">产业链科普</a>
+          <a href="/financial-quality">经营质量榜</a>
+          <a href="/dividends">分红榜</a>
+          <a href="/dividends/calendar" data-zh-only>分红日历</a>
+          <a href="/earnings-calendar">财报披露日历</a>
+          <a href="/indexes">常见股票指数</a>
+          <a href="/guru-13f">名人13F持仓</a>
+          <a href="/risk-lists" data-zh-only>风险名单</a>
+        </div>
+      </div>
+      <div class="site-footer-col" data-footer-group="stock">
+        <h3>个股尽调与百科</h3>
+        <div class="site-footer-links">
+          <a href="/reports">全部报告</a>
+          <a href="/risk-check">排雷清单</a>
+          <a href="/stock-lens">个股摸底</a>
+          <a href="/visual-financials">图示财报</a>
+          <a href="/financials" data-zh-only>十年财务</a>
+          <a href="/financials/compare">同行财务对比</a>
+          <a href="/financials/compare/hk">港股财务对比</a>
+          <a href="/stock-valuation-calculator">股票估值计算器</a>
+          <a href="/dividends/calculator">股息率计算器</a>
+          <a href="/valuation-models">估值模型百科</a>
+          <a href="/metrics">财务指标百科</a>
+          <a href="/guides">投研方法指南</a>
+          <a href="/ai-stock-analysis">AI个股分析指南</a>
+          <a href="/editor-notes" data-zh-only>编辑杂坛</a>
+          <a href="/trading-calendar">交易时间与休市</a>
+        </div>
+      </div>
+      <div class="site-footer-col" data-footer-group="service">
+        <h3>服务与条款</h3>
+        <div class="site-footer-links">
+          <a href="/pricing">价格</a>
+          <a href="/changelog">更新日志</a>
+          <a href="/privacy">隐私政策</a>
+          <a href="/terms">服务条款</a>
+          <a href="/refund">退款政策</a>
+          <a href="/contact">联系我们</a>
+          <a href="/feedback">意见反馈</a>
+          <a href="/contact#report">举报与投诉</a>
+          <a href="mailto:pcyan@happycodes.net">支持：pcyan@happycodes.net</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <a class="site-feedback-float" href="/feedback">意见反馈</a>
+  <script>window.__SHARE_CARD__ = {"siteName":"个股分析","url":"https://stockinsky.com/ah-premium?utm_source=share","kicker":"A+H 两地上市 · 2026-12-20","title":"AH 股溢价排行","summary":"179 家两地上市公司 · 港元兑人民币 0.8553","highlight":{"label":"全市场对比","text":"溢价中位数 78% · A股更贵 175 家 · H股更贵 4 家"},"facts":[{"label":"溢价最高前三","text":"浙江世宝 (+436.7%) · 凯盛新能 (+354.3%) · 弘业期货 (+341.5%)"},{"label":"H 股相对更贵","text":"宁德时代 (-19.5%) · 药明康德 (-6.2%) · 招商银行 (-2.5%)"}],"cta":{"title":"扫码看完整 AH 股实时比价","text":"交易时段每半小时更新 A 股与 H 股折溢价率。"},"disclaimer":"本图仅做公开行情数据的机械计算，不构成任何投资建议。","qr":{"size":33,"bits":"111111100001110011111001001111111100000100111011111001110001000001101110101010010111111111101011101101110101010101110011011001011101101110101000110101100011101011101100000101100001110001100001000001111111101010101010101010101111111000000001110101100000110000000000101111100110011101100010101111100001011001010100010111101001101111001111111110100100101000000010100111010000101001000010111111011110100111101010000100100010110011011000001000000011111001001001001011101011101101010001010010011011010001100001111011010011101111011100001101110011101011010010110111001011100000000001011111011011101101001101100111101101000100011110110010101010010001101111101011111110011110111100100110010011110001010111011011000001100100101011001101101000101110110110101000100001110100001011111110100001111111011101100100110101011111000010111111000000000001001011010110100100010111111111100101011110101101101010110100000101111000110000111100011110101110101100010000110010111111001101110101010100111011010110011111101110101111001000100001111100100100000100100011010110111010011100111111101111011001101011110100010"}};</script>
+  <script src="/share-card.js?v=62ff246577" defer></script>
+</body>
+</html>

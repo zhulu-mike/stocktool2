@@ -4,6 +4,8 @@ import os
 import json
 import time
 import random
+import subprocess
+import sys
 
 import pandas as pd
 from gm.api import *
@@ -28,6 +30,8 @@ from kzz_processor import fetch_all_convert_bonds
 from fetch_stock_base_info import FetchStockBaseInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from fetch_all_a_stocks import FetchAllAStocks
+from fetch_growth_value_index import fetch_growth_value_ratio
+from file_utils import KZZ_PATH, save_json_atomic
 
 
 #获取新三板股票列表
@@ -644,6 +648,10 @@ def doinit(context):
         pass
     elif flag==10000:
         download_all_a_stock_kline(stock_list=all_a_stocks)
+    elif flag==10001:
+        download_all_a_stock_valuation(stock_list=all_a_stocks)
+    elif flag==10002:
+        download_all_stock_finance_tables(stock_list=all_a_stocks, stall_exit=True)
     elif flag==1000006:
         cal_wpg_mk()
         pass
@@ -651,7 +659,7 @@ def doinit(context):
         diff_dfcf_wpg()
         pass
     elif flag==55555:
-        calculate_my_profit('202611')
+        calculate_my_profit('202612')
     elif flag==666:
         calculate_attention()
     elif flag==777:
@@ -660,6 +668,8 @@ def doinit(context):
         p.process_all_stocks(force_update=False)
     elif flag==22222:
         download_all_stock_balance(start_date="2010-01-01", end_date=datetime.date.today().strftime("%Y-%m-%d"))
+    elif flag==22223:
+        run_finance_tables_subprocess()
     elif flag==888:
         fetch_dfcf_rzrq()
     elif flag==889:
@@ -724,7 +734,7 @@ def ontimer_3(context):
             calculate_attention()
             calculate_market_profit_by_day(start_date="2024-09-23")
             calculate_market_profit_by_day(start_date="2025-12-31")
-            download_all_a_stock_kline(stock_list=all_a_stocks)
+            
             # 更新 wpg_mk 的日期
             lock_data['wpg_mk'] = today_str
             # 写入 JSON 格式
@@ -733,6 +743,42 @@ def ontimer_3(context):
             print(f"[{now}] 已写入日期 {today_str} 到 {daily_lock_file}")
         else:
             print(f"[{now}] 今日数据已处理过，跳过")
+    # 超过18:02后增量下载K线/估值数据（独立锁，与wpg_mk任务互不影响）
+    if datetime.datetime.now().weekday() < 5 and now >= datetime.time(18, 2):
+        kline_date = lock_data.get('kline', '')
+        if not kline_date or kline_date < today_str:
+            print(f"[{now}] 执行K线/估值增量下载...")
+            download_all_a_stock_kline(stock_list=all_a_stocks)
+            download_all_a_stock_valuation(stock_list=all_a_stocks)
+            lock_data['kline'] = today_str
+            # 写入 JSON 格式
+            with open(daily_lock_file, 'w', encoding='utf-8') as f:
+                json.dump(lock_data, f)
+            print(f"[{now}] 已写入日期 {today_str} 到 {daily_lock_file}")
+        else:
+            print(f"[{now}] 今日K线/估值已下载过，跳过")
+    # 超过20:30后抓取成长100/价值100比值（国证官网当日日线18点时尚未发布，需等晚些）
+    if datetime.datetime.now().weekday() < 5 and now >= datetime.time(20, 30):
+        growth_date = lock_data.get('growth_value', '')
+        if growth_date and growth_date >= today_str:
+            print(f"[{now}] 今日成长价值比已更新过，跳过")
+        else:
+            last_try = lock_data.get('growth_value_try', '')
+            try_due = True
+            if last_try:
+                try_dt = datetime.datetime.strptime(last_try, '%Y-%m-%d %H:%M:%S')
+                try_due = (datetime.datetime.now() - try_dt).total_seconds() >= 1800
+            if try_due:
+                print(f"[{now}] 超过20:30，执行 fetch_growth_value_ratio()...")
+                if fetch_growth_value_ratio():
+                    lock_data['growth_value'] = today_str
+                    print(f"[{now}] 成长价值比已更新到今日数据")
+                else:
+                    print(f"[{now}] 成长价值比源数据仍未更新，30分钟后重试")
+                lock_data['growth_value_try'] = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                with open(daily_lock_file, 'w', encoding='utf-8') as f:
+                    json.dump(lock_data, f)
+                print(f"[{now}] 已写入日期 {today_str} 到 {daily_lock_file}")
     # 超过20:00后执行公告更新逻辑
     if datetime.datetime.now().weekday() != 5 and now >= datetime.time(20, 0):
         need_announce = False
@@ -754,23 +800,16 @@ def ontimer_3(context):
             print(f"[{now}] 已写入日期 {today_str} 到 {daily_lock_file}")
         else:
             print(f"[{now}] 今日公告已更新过，跳过")
-        # 20点后增量下载财报数据（资产负债表），每日一次
-        balance_date = lock_data.get('balance', '')
-        if not balance_date or balance_date < today_str:
-            print(f"[{now}] 超过20:00，执行 download_all_stock_balance()...")
-            download_all_stock_balance(start_date="2010-01-01",
-                                       end_date=datetime.date.today().strftime("%Y-%m-%d"))
-            lock_data['balance'] = today_str
-            with open(daily_lock_file, 'w', encoding='utf-8') as f:
-                json.dump(lock_data, f)
-            print(f"[{now}] 已写入日期 {today_str} 到 {daily_lock_file}")
-        else:
-            print(f"[{now}] 今日财报已下载过，跳过")
+
         return
     if now >= datetime.time(9, 15) and now < datetime.time(15, 10):
         processor = context.stock_price_processor
-        processor.update_kzz_with_market_data()
-        calculate_attention_profit()
+        for name, update in (('可转债行情', processor.update_kzz_with_market_data),
+                             ('关注收益', calculate_attention_profit)):
+            try:
+                update()
+            except OSError as exc:
+                print(f"[{now}] {name}更新失败，下次定时重试：{exc}")
 def kzzzg():
     bonds = [118049,123251,123176,118063,127042,113045,123256,113575,111023,127080,127038,118062,113687,118057,118048,111012,123263,123182,118052,127071,110074,118054,123255,118055,113644,118058,113677,127070,123241,123262,113651,113646,118039,123118,118045,123245,123210,118021,111010,127055,123224,113615,113033,113052,128127,113698,113623,118006,123207,113601,110089,123254,123159,123131,113697,123252,113588,123211,118050,113695,118029,123247,123195,113042,113039,110094,118027,118013,127037,118031,118030,118009,123199,123180,123197,123158,113639,123209,127028,113593,118061,123088,118012,128136,118056,118053,123124,113056,123257,118000,113673,111016,123213,110081,118060,127089,123172,118051,110073,127039,123076,111021,123239,118043,110075,118024,113589,110095,123104,113667,127109,127084,127104,118004,123160,113672,113659,118040,113696,110092,113069,118034,110085,123235,123128,113691,110067,123236,113053,127092,123065,113699,118059,123260,113616,123064,127108,123107,113655,123246,118038,113654,118025,127067,127045,123109,113058,127066,123187,118042,127022,128137,113046,127103,118016,123061,113062,111000,123261,127061,127079,113048,113043,113051,127049,118011,123259,123215,113652,123222,111015,110090,127064,110093,127026,127040,127053,123188,113692,128142,123264,118003,111018,127056,127018,118007,123216,123119,123221,123150,127082,128101,118033,123242,113574,110086,113059,127076,123085,123146,118008,113640,118022,123108,110087,128129,113676,123173,110099,127047,123225,123157,127016,113678,123178,118041,123155,123114,113584,127025,111013,127110,123183,113605,111004,123243,128125,113049,123091,113653,118036,113656,113686,113666,113643,123054,123258,128141,123149,110098,127027,123189,127031,113649,113632,123196,123071,127085,111002,127030,113661,127090,113037,111019,127105,110070,127093,110077,127072,127054,127102,127041,113681,123059,118018,123133,128108,113054,127088,113067,123237,123194,118035,127024,113625,113671,113647,113636,123198,113633,127094,123220,113627,113693]
     symbols = []
@@ -1074,8 +1113,8 @@ def calculate_attention():
             base_dict[code] = name
 
     # 可转债名称从kzz/all.json补充
-    if os.path.exists('kzz/all.json'):
-        with open('kzz/all.json', 'r', encoding='utf-8') as f:
+    if os.path.exists(KZZ_PATH):
+        with open(KZZ_PATH, 'r', encoding='utf-8') as f:
             kzz_data = json.load(f)
         for bond in kzz_data:
             bond_code = str(bond.get('bond_id') or '')
@@ -1095,6 +1134,57 @@ def calculate_attention():
                 code_to_symbol[code] = processor.get_stock_symbol(code)
 
     all_symbols = list(code_to_symbol.values())
+
+    # 市值（亿元）：取本地K线最新一条 tot_mv，不做实时刷新；ETF/可转债无K线数据则为None
+    tot_mv_cache = {}
+    def get_latest_tot_mv(code):
+        if code in tot_mv_cache:
+            return tot_mv_cache[code]
+        mv = None
+        if len(code) == 6:
+            path = os.path.join('stocks', 'kline', code[:2], f'{code}.parquet')
+            if os.path.exists(path):
+                try:
+                    df = pd.read_parquet(path, columns=['date', 'tot_mv'])
+                    df = df.sort_values('date')
+                    if not df.empty and not pd.isna(df.iloc[-1]['tot_mv']):
+                        mv = round(float(df.iloc[-1]['tot_mv']) / 100000000, 2)
+                except Exception as e:
+                    print(f"读取市值失败 {code}: {e}")
+        tot_mv_cache[code] = mv
+        return mv
+
+    # 估值/财务指标：PE(TTM)、股息率(TTM)、PB(MRQ) 取本地估值数据最新一条；
+    # 资产负债率取财务衍生指标最新报告期。缺失的字段为None，页面显示为空
+    val_cache = {}
+    def get_val_fin_fields(code):
+        if code in val_cache:
+            return val_cache[code]
+        info = {'pe_ttm': None, 'dy_ttm': None, 'pb_mrq': None, 'debt_ratio': None}
+        if len(code) == 6:
+            val_path = os.path.join('stocks', 'valuation', code[:2], f'{code}.parquet')
+            if os.path.exists(val_path):
+                try:
+                    df = pd.read_parquet(val_path, columns=['date', 'pe_ttm', 'dy_ttm', 'pb_mrq'])
+                    df = df.sort_values('date')
+                    if not df.empty:
+                        last = df.iloc[-1]
+                        for key in ('pe_ttm', 'dy_ttm', 'pb_mrq'):
+                            value = last[key]
+                            info[key] = None if pd.isna(value) else round(float(value), 4)
+                except Exception as e:
+                    print(f"读取估值数据失败 {code}: {e}")
+            fin_path = os.path.join('stocks', 'finance', 'yszb', code[:2], f'{code}.parquet')
+            if os.path.exists(fin_path):
+                try:
+                    df = pd.read_parquet(fin_path, columns=['rpt_date', 'pub_date', 'ast_liab_rate'])
+                    df = df[df['ast_liab_rate'].notna()].sort_values(['rpt_date', 'pub_date'])
+                    if not df.empty:
+                        info['debt_ratio'] = round(float(df.iloc[-1]['ast_liab_rate']), 4)
+                except Exception as e:
+                    print(f"读取负债率失败 {code}: {e}")
+        val_cache[code] = info
+        return info
 
     today_str = datetime.datetime.now().strftime('%Y-%m-%d')
     bull_start_start = '2024-09-23'
@@ -1226,7 +1316,9 @@ def calculate_attention():
                 "change_7d": change_7d,
                 "year_start_price": year_start_price_r,
                 "year_change": year_change,
+                "tot_mv": get_latest_tot_mv(code),
             }
+            item.update(get_val_fin_fields(code))
             group_result.append(item)
 
         result[group_name] = group_result
@@ -1234,8 +1326,7 @@ def calculate_attention():
         print(f"{group_name}: {len(group_result)}只股票，含牛市起点价格: {bull_count}只")
 
     # 写入文件
-    with open('stocks/attention_detail.json', 'w', encoding='utf-8') as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+    save_json_atomic('stocks/attention_detail.json', result)
     print("已保存到 stocks/attention_detail.json")
 
 def calculate_attention_profit():
@@ -1290,8 +1381,7 @@ def calculate_attention_profit():
                 pass
     
     # 保存回文件
-    with open('stocks/attention_detail.json', 'w', encoding='utf-8') as f:
-        json.dump(detail_data, f, ensure_ascii=False, indent=2)
+    save_json_atomic('stocks/attention_detail.json', detail_data)
     print("已更新 stocks/attention_detail.json")
 
 def etfFill():
@@ -1421,6 +1511,11 @@ def etfFill():
     wb.close()
     wb = load_workbook(file_path)
     bonds = fetch_all_convert_bonds()
+    # 集思录限流时 fetch_all_convert_bonds 返回 None，跳过可转债数据写入，避免阻塞后续逻辑
+    if bonds is None:
+        print("可转债详细数据获取触发限流，本次跳过写入'全部可转债'sheet")
+        wb.close()
+        return
     # ========== 新增的可转债数据写入逻辑 ==========
     sheet_name = '全部可转债'
     # 如果sheet已存在，先删除
@@ -2338,6 +2433,33 @@ def download_all_a_stock_kline(stock_list=all_a_stocks):
     processor = stock_price_processor.StockPirceProcessor()
     processor.download_stock_kline_data(stock_list, start_date="2014-01-02")    
     processor.download_st_history(stock_list)
+
+def download_all_a_stock_valuation(stock_list=all_a_stocks):
+    """下载全部A股的估值指标全字段数据（首次全量、之后每日增量）"""
+    processor = stock_price_processor.StockPirceProcessor()
+    processor.download_valuation_history(stock_list)
+
+def download_all_stock_finance_tables(stock_list=all_a_stocks, stall_exit=False):
+    """下载全部A股的利润表/现金流量表/财务主要指标/财务衍生指标（首次全量、之后每日增量）"""
+    processor = stock_price_processor.StockPirceProcessor()
+    processor.download_finance_tables(stock_list, stall_exit=stall_exit)
+
+def run_finance_tables_subprocess(timeout=7200):
+    """以子进程方式执行财务报表下载，避免掘金接口挂起阻塞定时任务线程"""
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'domain.py')
+    proc = None
+    try:
+        proc = subprocess.Popen([sys.executable, script, '10002'], cwd=os.path.dirname(script))
+        proc.wait(timeout=timeout)
+        return True
+    except subprocess.TimeoutExpired:
+        if proc:
+            proc.kill()
+        print("财务报表下载子进程超时，已强制结束")
+        return False
+    except Exception as e:
+        print(f"财务报表下载子进程异常: {e}")
+        return False
     
 
 

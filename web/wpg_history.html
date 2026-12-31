@@ -59,6 +59,16 @@
 
     <div id="compare-area" style="display:none;">
       <h2>指标对比</h2>
+      <div class="metric-note" id="compare-cols" style="margin-bottom:8px;">
+        显示列：
+        <label><input type="checkbox" data-col="return" checked /> 收益率</label>
+        <label><input type="checkbox" data-col="annual" checked /> 年化</label>
+        <label><input type="checkbox" data-col="mdd" checked /> 最大回撤</label>
+        <label><input type="checkbox" data-col="util" checked /> 资金利用率</label>
+        <label><input type="checkbox" data-col="hold" checked /> 日均持仓</label>
+        <label><input type="checkbox" data-col="turnover" checked /> 日均换手</label>
+        <label><input type="checkbox" data-col="tp" checked /> 止盈接回率/超涨次数</label>
+      </div>
       <div class="result-table table-wrapper" style="max-height:none;overflow-x:auto;">
         <table id="compare-table"></table>
       </div>
@@ -72,7 +82,8 @@
   </div>
 
   <script>
-    const COLORS = ['#2f6ce5', '#e83123', '#00a000', '#f59e0b', '#8b5cf6', '#0891b2', '#db2777', '#475569'];
+    const COLORS = ['#2f6ce5', '#e83123', '#00a000', '#f59e0b', '#8b5cf6', '#0891b2', '#db2777', '#475569', '#65a30d', '#c026d3',
+      '#a16207', '#0f766e', '#be123c', '#4338ca', '#0369a1', '#ea580c', '#059669', '#9333ea', '#9f1239', '#4d7c0f', '#64748b', '#ca8a04'];
     const DASHES = ['solid', 'dashed', 'dotted', 'dashDot'];
 
     const statusText = document.getElementById('status-text');
@@ -86,6 +97,46 @@
     const chart = echarts.init(document.getElementById('history-chart'));
 
     let items = [];
+    let currentCompareRecords = [];
+
+    const COMPARE_METRICS = [
+      { key: 'return', label: '收益率', render: (s) => {
+        const v = s.return_pct;
+        return { text: fmtPct(v), cls: (v || 0) >= 0 ? 'up' : 'down' };
+      } },
+      { key: 'annual', label: '年化', render: (s) => {
+        const v = s.annualized_pct;
+        return { text: fmtPct(v), cls: (v || 0) >= 0 ? 'up' : 'down' };
+      } },
+      { key: 'mdd', label: '最大回撤', render: (s) => ({
+        text: s.max_drawdown_pct == null ? '-' : Number(s.max_drawdown_pct).toFixed(2) + '%', cls: ''
+      }) },
+      { key: 'util', label: '资金利用率', render: (s) => ({
+        text: s.avg_utilization_pct == null ? '-' : Number(s.avg_utilization_pct).toFixed(2) + '%', cls: ''
+      }) },
+      { key: 'hold', label: '日均持仓', render: (s) => ({
+        text: s.avg_holdings == null ? '-' : Number(s.avg_holdings).toFixed(2) + ' 只', cls: ''
+      }) },
+      { key: 'turnover', label: '日均换手', render: (s) => ({
+        text: s.avg_turnover_pct == null ? '-' : Number(s.avg_turnover_pct).toFixed(2) + '%', cls: ''
+      }) },
+      { key: 'tp', label: '止盈接回率/超涨次数', render: (s) => {
+        if (s.tp_rebuy_pct != null) {
+          return { text: `${Number(s.tp_rebuy_pct).toFixed(2)}% ${s.tp_rebuys}/${s.tp_sells}`, cls: '' };
+        }
+        if (s.surge_sells != null) {
+          return { text: s.surge_sells + ' 次', cls: '' };
+        }
+        return { text: '-', cls: '' };
+      } }
+    ];
+
+    function selectedCompareMetrics() {
+      const checked = new Set(Array.from(
+        document.querySelectorAll('#compare-cols input[type="checkbox"]:checked')
+      ).map((cb) => cb.dataset.col));
+      return COMPARE_METRICS.filter((m) => checked.has(m.key));
+    }
 
     function fmtPct(v) {
       if (v == null || Number.isNaN(v)) return '-';
@@ -106,7 +157,7 @@
           <td><input type="checkbox" class="row-check" data-id="${item.id}" /></td>
           <td>${item.saved_at}</td>
           <td>${item.start_date} ~ ${item.end_date}</td>
-          <td>${item.rank_start || 1}~${item.rank_end || item.n}</td>
+          <td>${item.rank_start || 1}~${item.rank_end || item.n}<br>${momentumLabel(item)}</td>
           <td>${item.tp_pct}%</td>
           <td>${item.surge_pct}%</td>
           <td>${item.rebalance_days}</td>
@@ -148,27 +199,35 @@
       }
     }
 
+    function momentumLabel(rec) {
+      return rec.mom_pool ? `动量 ${Number(rec.mom_pool)} 选 ${Number(rec.mom_count)}，每 ${Number(rec.mom_days)} 日调仓` : '';
+    }
+
     function renderCompareTable(records) {
-      const firstStrategy = records[0].strategies || [];
+      const byKey = new Map(records.flatMap(rec => (rec.strategies || []).map(s => [s.key, s])));
+      const cols = selectedCompareMetrics();
+      if (!cols.length) {
+        compareTable.innerHTML = '<tbody><tr><td class="empty">请至少勾选一个显示列</td></tr></tbody>';
+        return;
+      }
       let html = '<thead><tr><th rowspan="2">策略</th>';
       records.forEach((rec) => {
-        html += `<th colspan="4">${rec.saved_at}<div class="compare-head-sub">${rec.start_date}~${rec.end_date}｜名次${rec.rank_start || 1}~${rec.rank_end || rec.n}｜止盈${rec.tp_pct}%｜超涨${rec.surge_pct}%</div></th>`;
+        html += `<th colspan="${cols.length}">${rec.saved_at}<div class="compare-head-sub">${rec.start_date}~${rec.end_date}｜名次${rec.rank_start || 1}~${rec.rank_end || rec.n}｜止盈${rec.tp_pct}%｜超涨${rec.surge_pct}%<br>${momentumLabel(rec)}</div></th>`;
       });
       html += '</tr><tr>';
       records.forEach(() => {
-        html += '<th>收益率</th><th>年化</th><th>最大回撤</th><th>资金利用率</th>';
+        cols.forEach((m) => { html += `<th>${m.label}</th>`; });
       });
       html += '</tr></thead><tbody>';
 
-      firstStrategy.forEach((s, si) => {
+      byKey.forEach((s) => {
         html += `<tr><td>${s.name}</td>`;
         records.forEach((rec) => {
-          const cur = (rec.strategies || [])[si] || {};
-          const cls = (cur.return_pct || 0) >= 0 ? 'up' : 'down';
-          html += `<td class="${cls}">${fmtPct(cur.return_pct)}</td>
-                   <td class="${cls}">${fmtPct(cur.annualized_pct)}</td>
-                   <td>${cur.max_drawdown_pct == null ? '-' : Number(cur.max_drawdown_pct).toFixed(2) + '%'}</td>
-                   <td>${cur.avg_utilization_pct == null ? '-' : Number(cur.avg_utilization_pct).toFixed(2) + '%'}</td>`;
+          const cur = (rec.strategies || []).find(item => item.key === s.key) || {};
+          cols.forEach((m) => {
+            const cell = m.render(cur);
+            html += `<td class="${cell.cls}">${cell.text}</td>`;
+          });
         });
         html += '</tr>';
       });
@@ -231,6 +290,7 @@
           throw new Error('没有找到对应的历史记录');
         }
         records.sort((a, b) => (a.saved_at < b.saved_at ? -1 : 1));
+        currentCompareRecords = records;
         compareArea.style.display = 'block';
         renderCompareTable(records);
         renderCompareChart(records);
@@ -246,6 +306,13 @@
       updateCompareButton();
     });
     compareButton.addEventListener('click', compareSelected);
+    document.querySelectorAll('#compare-cols input[type="checkbox"]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        if (currentCompareRecords.length) {
+          renderCompareTable(currentCompareRecords);
+        }
+      });
+    });
     reloadButton.addEventListener('click', loadList);
     window.addEventListener('resize', () => chart.resize());
 

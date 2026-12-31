@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本月为何跑输光哥 3% · 持仓归因（2026-12-01 ~ 12-14）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f6f3; --card:#ffffff; --line:#e6e4dd; --ink:#1c1c1c; --ink2:#5a5a55; --ink3:#8a8a83;
+    --up:#c8342d; --down:#1a8f5e; --gold:#b8862b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+       line-height:1.7;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 28px 72px;}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--ink3);text-transform:uppercase;}
+  h1{font-size:30px;line-height:1.35;margin:10px 0 6px;font-weight:700;letter-spacing:-.01em;}
+  .sub{color:var(--ink2);font-size:14px;margin-bottom:26px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px;}
+  .verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+           border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:22px;}
+  .vcell{background:#fff;padding:20px 22px;}
+  .vlabel{font-size:12px;color:var(--ink3);letter-spacing:.04em;}
+  .vnum{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .vnote{font-size:11.5px;color:var(--ink3);margin-top:2px;}
+  .red{color:var(--up);} .green{color:var(--down);} .neutral{color:var(--ink);}
+  h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-weight:700;}
+  h3{font-size:15px;margin:0 0 8px;font-weight:650;}
+  p{margin:8px 0;font-size:14.5px;color:#2b2b28;}
+  .lead{font-size:16px;color:#151513;}
+  .muted{color:var(--ink3);font-size:12.5px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;}
+  th{text-align:right;font-weight:600;color:var(--ink3);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  th:first-child,td:first-child{text-align:left;}
+  td{padding:8px 10px;border-bottom:1px solid #f1efe9;text-align:right;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .chart{width:100%;height:340px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .why{display:flex;gap:14px;align-items:flex-start;margin:16px 0;}
+  .num{flex:0 0 26px;height:26px;border-radius:50%;background:#1c1c1c;color:#fff;
+       font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;background:#f0eee7;color:#6b6a63;margin-left:6px;vertical-align:1px;}
+  .src{font-size:11.5px;color:var(--ink3);margin-top:8px;}
+  .disc{margin-top:26px;padding:14px 16px;background:#fbfaf6;border:1px dashed var(--line);border-radius:10px;
+        font-size:12px;color:var(--ink2);line-height:1.65;}
+  .hl{background:linear-gradient(transparent 62%, #ffe9a8 62%);padding:0 2px;}
+  @media (max-width:820px){.verdict{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">持仓归因 · 2026年12月（11-30 收盘 → 12-14 收盘）</div>
+  <h1>你不是配错了板块，是在同一个板块里选错了票</h1>
+  <div class="sub">你的实盘 +0.13%，光哥 +2.90%，差 2.77 个百分点。三家都是小盘股篮子、板块结构几乎一样，差距 96% 来自「选股」和「两成仓躺着没干活」。</div>
+
+  <div class="verdict">
+    <div class="vcell">
+      <div class="vlabel">我（实盘净值）</div>
+      <div class="vnum red">+0.13%</div>
+      <div class="vnote">91 只持仓 · 总市值 129.5 万</div>
+    </div>
+    <div class="vcell">
+      <div class="vlabel">光哥（静态持仓加权估算）</div>
+      <div class="vnum red">+2.90%</div>
+      <div class="vnote">83 只持仓 · 总市值 133.5 万</div>
+    </div>
+    <div class="vcell">
+      <div class="vlabel">差距</div>
+      <div class="vnum green">-2.77 pp</div>
+      <div class="vnote">配置效应 +0.10pp，选股/结构 -3.5pp</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="lead"><strong>一句话：</strong>本月涨的是「低价国资 + 公用环保 + 上海本地」这条线，跌的是「双创成长 + 医药 + 光伏」。你的板块权重和光哥几乎重合（沪主板 31% vs 38%、创业板 30% vs 38%），所以<span class="hl">大盘和板块都不是你的敌人，具体标的才是</span>。更关键的是你有 <strong>23% 的仓位压在 ETF 和可转债上</strong>，这部分基本没参与股票行情，光哥这 23% 的钱是在股票里赚 2.9% 的。</p>
+  </div>
+
+  <h2>一、先看结构：你们的仓位分布其实高度相似</h2>
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>板块权重对比（%）</h3>
+      <div id="chartWeight" class="chart" style="height:300px"></div>
+      <div class="src">数据来源：Wind（2026-12-14 收盘）、投资账本持仓（2026-12-14 15:33 同步）；光哥权重＝持股数×现价／总市值。</div>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>同一个板块，组内收益差多少（%）</h3>
+      <div id="chartRet" class="chart" style="height:300px"></div>
+      <div class="src">本月涨跌幅＝(12-14 收盘／11-30 收盘 - 1)，前复权口径。</div>
+    </div>
+  </div>
+  <p style="margin-top:14px">这张对比图就是全部答案的浓缩：<strong>权重那根柱子两边几乎一样高，收益那根柱子差得很远。</strong>沪主板差 2.4pp、创业板差 3.2pp、科创板最惨（光哥 +1.54%，你 -5.70%）。Brinson 拆下来，配置效应只有 +0.10pp，选股效应 -2.16pp、交互 -1.35pp —— <span class="hl">换板块没用，换票才有用</span>。</p>
+
+  <h2>二、你的钱亏在哪里：前十大拖累占了全部亏损的八成</h2>
+  <div class="card">
+    <div id="chartContrib" class="chart" style="height:430px"></div>
+    <div class="src">贡献＝个股权重 × 本月涨跌幅（对组合净值的百分点拖累/贡献）。红＝正贡献，绿＝负贡献（A 股习惯）。数据：Wind 2026-12-14 收盘，权重取投资账本 12-14 市值。</div>
+  </div>
+
+  <table>
+    <thead><tr><th>拖累 TOP10</th><th>代码</th><th>权重</th><th>本月涨跌</th><th>贡献</th></tr></thead>
+    <tbody>
+      <tr><td>创业板ETF</td><td>159915</td><td>4.95%</td><td class="green">-8.49%</td><td class="green">-0.420pp</td></tr>
+      <tr><td>华恒生物</td><td>688639</td><td>1.45%</td><td class="green">-13.80%</td><td class="green">-0.200pp</td></tr>
+      <tr><td>ST联光</td><td>600363</td><td>2.60%</td><td class="green">-7.11%</td><td class="green">-0.185pp</td></tr>
+      <tr><td>西安奕材-U</td><td>688783</td><td>0.81%</td><td class="green">-14.81%</td><td class="green">-0.120pp</td></tr>
+      <tr><td>中国海油</td><td>600938</td><td>2.26%</td><td class="green">-5.25%</td><td class="green">-0.119pp</td></tr>
+      <tr><td>中证1000ETF</td><td>512100</td><td>7.19%</td><td class="green">-1.26%</td><td class="green">-0.091pp</td></tr>
+      <tr><td>悦康药业</td><td>688658</td><td>1.50%</td><td class="green">-5.80%</td><td class="green">-0.087pp</td></tr>
+      <tr><td>东威科技</td><td>688700</td><td>0.90%</td><td class="green">-6.42%</td><td class="green">-0.058pp</td></tr>
+      <tr><td>中信博</td><td>688408</td><td>1.41%</td><td class="green">-3.89%</td><td class="green">-0.055pp</td></tr>
+      <tr><td>天23转债</td><td>118031</td><td>0.88%</td><td class="green">-6.25%</td><td class="green">-0.055pp</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">对比一下你的正贡献榜：同庆楼 +0.157pp、寿仙谷 +0.093pp、燕塘乳业 +0.082pp、嘉曼服饰 +0.073pp、海利尔 +0.073pp —— <strong>十只加起来才 +0.5pp，一只创业板ETF 就吃掉 0.42pp</strong>。等你把赚钱的票攒够，亏钱的票已经把你拽回去了。</p>
+
+  <h2>三、光哥赢在哪：三只票贡献了他 41% 的收益</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>光哥重仓受益股</th><th>代码</th><th>权重</th><th>本月涨跌</th><th>贡献</th></tr></thead>
+      <tbody>
+        <tr><td>中科环保 <span class="tag">9.73% 单一重仓</span></td><td>301175</td><td>9.73%</td><td class="red">+5.17%</td><td class="red">+0.503pp</td></tr>
+        <tr><td>上海艾录</td><td>301062</td><td>1.13%</td><td class="red">+33.57%</td><td class="red">+0.380pp</td></tr>
+        <tr><td>芯能科技</td><td>603105</td><td>1.29%</td><td class="red">+22.92%</td><td class="red">+0.297pp</td></tr>
+        <tr><td>永顺泰</td><td>001338</td><td>1.36%</td><td class="red">+11.51%</td><td class="red">+0.157pp</td></tr>
+        <tr><td>浙江东方</td><td>600120</td><td>0.70%</td><td class="red">+16.92%</td><td class="red">+0.119pp</td></tr>
+        <tr><td colspan="5" style="text-align:left;color:#8a8a83;font-size:12.5px;padding-top:10px">前 5 只合计 <strong>+1.46pp</strong>，占他 +2.90% 的一半；前 3 只 +1.18pp，占 41%。</td></tr>
+      </tbody>
+    </table>
+    <div class="src">数据：Wind 2026-12-14 收盘；权重来自 guang.json 持股数 × 现价。他的拖累榜很轻（软控股份 -0.104pp 是最大单项），83 只里 62 只上涨（75%），你 91 只里 53 只上涨（58%）。</div>
+  </div>
+
+  <h2>四、把三个原因排个序</h2>
+  <div class="card">
+    <div class="why">
+      <div class="num">1</div>
+      <div>
+        <h3>23% 仓位压在 ETF + 可转债上，基本是「死钱」 <span class="tag">约 -1.2pp</span></h3>
+        <p>创业板ETF 12.1% 权重里 4.95% 赚了 -8.49%，中证1000ETF 7.19% 赚 -1.26%，7 只转债合计 11.0% 赚 -0.33%。三块加起来 <strong>-0.55pp</strong>；如果这 23% 的钱按光哥的整体 2.90% 去赚，应该是 +0.67pp —— 一进一出就是 <strong>1.2 个点</strong>。这是你本月最大的一块「机会成本」，而且它不需要你判断对任何一只股票，只是把钱放在了一个不可能跑赢的容器里。</p>
+      </div>
+    </div>
+    <div class="why">
+      <div class="num">2</div>
+      <div>
+        <h3>同一个板块里，你选的票偏「贵」一侧 <span class="tag">约 -1.7pp</span></h3>
+        <p>光哥的沪主板 +3.07%／创业板 +3.79%，你是 +0.64%／+0.62%。差别不在代码段，在标签：他拿的是<strong>中国中铁、中国化学、宝钢包装、物产中大、上海建工、创业环保、芯能科技</strong>这类低价国资/基建/公用环保；你拿的是<strong>华恒生物、西安奕材、东威科技、中信博、悦康药业、凯因科技</strong>这类双创成长/创新药/光伏制造。本月创业板指 -8.64%、上证 -1.14%，同一天同一个板块内部，杀的就是高估值那一半。</p>
+      </div>
+    </div>
+    <div class="why">
+      <div class="num">3</div>
+      <div>
+        <h3>「重仓在输家、轻仓在赢家」＋杠杆放大 <span class="tag">约 -0.8pp</span></h3>
+        <p>你的<strong>等权收益是 +0.05%，市值加权却是 -0.51%</strong> —— 说明市值越大的票跌得越多（ETF、中国海油、ST联光、天23转债），涨的票（同庆楼、燕塘乳业、倍加洁、洪兴股份）权重都在 1% 上下。另外账户有 27.4 万融资，总市值／净资产 ≈ 1.14 倍，<strong>选股偏弱时杠杆会把这 2 个多点再放大 14%</strong>，方向对了它同样放大，但本月是反向的。</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>五、下个月不用换风格，改三件事就够</h2>
+  <div class="card">
+    <p><strong>① 先处理那 23%。</strong>ETF 和转债不是不能拿，但它们应该是「现金替代」，不该占掉两成仓位还指望它贡献收益。要么降到 10% 以内，要么明确它只是防守仓，不再拿它跟光哥的股票收益比。</p>
+    <p><strong>② 承认「90 只 1% 仓位」等于没有观点。</strong>你有 91 只持仓、中位数权重不到 1%，这本质是一只自建的微盘等权指数基金，超额收益只能靠运气叠加。光哥 9.73% 压在中科环保上，一只票贡献 +0.50pp —— 集中度是他这个月赢你的直接原因（当然也是他下次可能输你的原因）。</p>
+    <p><strong>③ 同类里优先「低价 + 国资/公用/现金流」那一侧。</strong>如果判断不了个股，就在你看好的板块里选低估值、低价格、有分红的那一半，这一个月这条线是明显占优的。反过来，双创次新（688 里带 U 的、上市不足一年的）在你手上已经连续两个月是最大负贡献来源。</p>
+    <p class="muted" style="margin-top:14px">注：以上是对已发生收益的事后归因，不构成对下月风格切换的预测。</p>
+  </div>
+
+  <h2>附：口径说明</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>项目</th><th>口径</th></tr></thead>
+      <tbody>
+        <tr><td>统计区间</td><td>2026-11-30 收盘 → 2026-12-14 收盘（本月 10 个交易日）</td></tr>
+        <tr><td>我的收益（主口径）</td><td>+0.13%，取投资账本净值指数 1127.4011 → 1128.8898，已扣除融资负债与资金进出</td></tr>
+        <tr><td>我的收益（归因口径）</td><td>-0.51%，按 12-14 当前市值 × 个股本月涨跌幅静态加权；与实盘 0.64pp 差异来自期间调仓（创业板ETF、1000ETF 均为本月新建仓）</td></tr>
+        <tr><td>光哥收益</td><td>+2.90%，按 guang.json 持股数 × 现价加权 × 本月涨跌幅；等权口径 +2.89%，两者一致</td></tr>
+        <tr><td>重叠持仓</td><td>仅 7 只（301296、001338、601096、603628、300172、300942、002521），合计权重不足 5%，不构成差距来源</td></tr>
+        <tr><td>指数参照</td><td>上证 3674.49→3632.59（-1.14%）、创业板指 2542.18→2322.64（-8.64%）、沪深300 -2.82%、中证500 -0.76%</td></tr>
+      </tbody>
+    </table>
+    <div class="src">行情：Wind 金融数据（2026-12-14 收盘，前复权）；转债取全价收盘；持仓与净值：投资账本（2026-12-14 15:33 同步）；光哥持仓：guang.json。</div>
+  </div>
+
+  <div class="disc">
+    <strong>免责声明</strong>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var AXIS = {axisLine:{lineStyle:{color:'#dcd9d1'}},axisLabel:{color:'#8a8a83',fontSize:11},splitLine:{lineStyle:{color:'#f1efe9'}}};
+  var UP = '#c8342d', DOWN = '#1a8f5e';
+
+  var w = echarts.init(document.getElementById('chartWeight'));
+  w.setOption({
+    grid: {left: 46, right: 16, top: 34, bottom: 26},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, valueFormatter: function(v){ return v + '%'; }},
+    legend: {data: ['光哥', '我'], top: 0, itemWidth: 10, itemHeight: 10, textStyle: {color: '#5a5a55', fontSize: 11.5}},
+    xAxis: {type: 'category', data: ['沪主板', '深主板', '创业板', '科创板', '宽基ETF', '可转债'], axisLine: AXIS.axisLine, axisLabel: AXIS.axisLabel, axisTick: {show: false}},
+    yAxis: {type: 'value', name: '%', nameTextStyle: {color: '#8a8a83', fontSize: 11}, axisLine: {show: false}, axisLabel: AXIS.axisLabel, splitLine: AXIS.splitLine},
+    series: [
+      {name: '光哥', type: 'bar', barGap: '10%', itemStyle: {color: '#8f8b7f'}, data: [37.9, 16.9, 38.1, 5.9, 0, 0]},
+      {name: '我', type: 'bar', itemStyle: {color: '#3f3b33'}, data: [31.0, 6.1, 30.0, 9.9, 12.1, 11.0]}
+    ]
+  });
+
+  var r = echarts.init(document.getElementById('chartRet'));
+  r.setOption({
+    grid: {left: 46, right: 16, top: 34, bottom: 26},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, valueFormatter: function(v){ return v + '%'; }},
+    legend: {data: ['光哥', '我'], top: 0, itemWidth: 10, itemHeight: 10, textStyle: {color: '#5a5a55', fontSize: 11.5}},
+    xAxis: {type: 'category', data: ['沪主板', '深主板', '创业板', '科创板', '宽基ETF', '可转债'], axisLine: AXIS.axisLine, axisLabel: AXIS.axisLabel, axisTick: {show: false}},
+    yAxis: {type: 'value', name: '%', nameTextStyle: {color: '#8a8a83', fontSize: 11}, axisLine: {show: false}, axisLabel: AXIS.axisLabel, splitLine: AXIS.splitLine},
+    series: [
+      {name: '光哥', type: 'bar', barGap: '10%', itemStyle: {color: '#e0b3ae'}, data: [3.07, 1.46, 3.79, 1.54, null, null]},
+      {name: '我', type: 'bar', itemStyle: {color: UP}, data: [0.64, 3.52, 0.62, -5.70, -4.21, -0.33]}
+    ]
+  });
+
+  var names = ['创业板ETF', '华恒生物', 'ST联光', '西安奕材-U', '中国海油', '中证1000ETF', '悦康药业', '东威科技', '中信博', '天23转债',
+               '同庆楼', '寿仙谷', '燕塘乳业', '嘉曼服饰', '海利尔', '倍加洁', '泰慕士', '上海雅仕', '洪兴股份', '清源股份'];
+  var vals = [-0.420, -0.200, -0.185, -0.120, -0.119, -0.091, -0.087, -0.058, -0.055, -0.055,
+              0.157, 0.093, 0.082, 0.073, 0.073, 0.072, 0.070, 0.048, 0.047, 0.044];
+  var cols = vals.map(function(v){ return v >= 0 ? UP : DOWN; });
+
+  var c = echarts.init(document.getElementById('chartContrib'));
+  c.setOption({
+    grid: {left: 96, right: 56, top: 30, bottom: 34},
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, valueFormatter: function(v){ return v.toFixed(3) + 'pp'; }},
+    xAxis: {type: 'value', name: '对组合净值的贡献 (pp)', nameLocation: 'middle', nameGap: 24,
+            nameTextStyle: {color: '#8a8a83', fontSize: 11}, axisLine: {show: false},
+            axisLabel: AXIS.axisLabel, splitLine: {lineStyle: {color: '#f1efe9'}}},
+    yAxis: {type: 'category', data: names, axisLine: AXIS.axisLine, axisTick: {show: false},
+            axisLabel: {color: '#3f3b33', fontSize: 12}},
+    series: [{
+      type: 'bar',
+      data: vals.map(function(v, i){ return {value: v, itemStyle: {color: cols[i]}}; }),
+      label: {show: true, position: 'right', formatter: function(p){ return p.value.toFixed(3); }, color: '#8a8a83', fontSize: 10.5},
+      barWidth: 13
+    }]
+  });
+
+  window.addEventListener('resize', function(){ w.resize(); r.resize(); c.resize(); });
+})();
+</script>
+</body>
+</html>

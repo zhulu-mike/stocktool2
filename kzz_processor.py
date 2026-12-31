@@ -8,11 +8,17 @@ import http.client
 import html
 import random
 import stock_price_processor
+from file_utils import KZZ_PATH, save_json_atomic
 
 CB_LIST_URL_TEMPLATE = "https://push2.eastmoney.com/webguest/api/qt/clist/get?np=1&fltt=1&invt=2&fs=b%3AMK0354&fields=f12%2Cf13%2Cf14%2Cf1%2Cf2%2Cf4%2Cf3%2Cf152%2Cf232%2Cf233%2Cf234%2Cf229%2Cf230%2Cf231%2Cf235%2Cf236%2Cf154%2Cf237%2Cf238%2Cf239%2Cf240%2Cf241%2Cf242%2Cf26%2Cf243&fid=f243&po=1&dect=1&ut=fa5fd1943c7b386f172d6893dbfba10b&wbp2u=%7C0%7C0%7C0%7Cweb&pn={page}&pz={page_size}&_={timestamp}"
 REALTIME_URL_TEMPLATE = "https://push2.eastmoney.com/webguest/api/qt/clist/get?np=1&fltt=1&invt=2&cb=jQuery37108254419802265193_{timestamp}&fs=b%3AMK0354&fields=f12%2Cf13%2Cf14%2Cf1%2Cf2%2Cf4%2Cf3%2Cf152%2Cf232%2Cf233%2Cf234%2Cf229%2Cf230%2Cf231%2Cf235%2Cf236%2Cf154%2Cf237%2Cf238%2Cf239%2Cf240%2Cf241%2Cf227%2Cf242%2Cf26%2Cf243&fid=f243&pn={page}&pz={page_size}&po=1&dect=1&ut=fa5fd1943c7b386f172d6893dbfba10b&wbp2u=3046094285466864%7C0%7C1%7C0%7Cweb&_={timestamp}"
 EASTMONEY_LIST_PAGE_SIZE = 500
 REALTIME_PAGE_SIZE = 100
+
+
+class JisiluRateLimitError(Exception):
+    """集思录返回 429 限流时抛出，用于快速放弃本次抓取"""
+    pass
 
 
 class ConvertBondDetailFetcher:
@@ -51,8 +57,11 @@ class ConvertBondDetailFetcher:
                     raw = response.read()
                 return raw.decode("utf-8", errors="ignore")
             except urllib.error.HTTPError as e:
-                # 触发限流(403/429)时等待更长时间再重试
-                if e.code in (403, 429) and retry < 3:
+                # 429 表示已被集思录限流，直接放弃本次抓取，避免长时间重试阻塞后续任务
+                if e.code == 429:
+                    raise JisiluRateLimitError(f"集思录429限流: {self.bond_code}") from e
+                # 403 时等待更长时间再重试
+                if e.code == 403 and retry < 3:
                     print("触发限流", self.bond_code)
                     time.sleep(random.uniform(10, 20))
                     continue
@@ -470,6 +479,10 @@ def fetch_all_convert_bonds(save_path: str = None) -> str:
         detail = {}
         try:
             detail = ConvertBondDetailFetcher(bond_record["bond_id"]).fetch()
+        except JisiluRateLimitError as e:
+            # 触发限流时直接跳过本次可转债数据获取，不覆盖已有的 kzz/all.json
+            print(f"可转债详情获取被限流，跳过本次抓取: {e}")
+            return None
         except Exception as e:
             print(f"获取可转债 {bond_record['bond_id']} 详情失败: {e}")
             detail = {}
@@ -480,11 +493,7 @@ def fetch_all_convert_bonds(save_path: str = None) -> str:
             time.sleep(random.uniform(0.4, 0.8))
             print(f"已处理 {i + 1}/{len(bonds)} 条可转债详情")
     
-    output_dir = save_path or os.path.join(os.path.dirname(__file__), "kzz", "all.json")
-    output_folder = os.path.dirname(output_dir)
-    os.makedirs(output_folder, exist_ok=True)
-    with open(output_dir, "w", encoding="utf-8") as handle:
-        json.dump(bonds, handle, ensure_ascii=False, indent=2)
+    save_json_atomic(os.path.abspath(save_path) if save_path else KZZ_PATH, bonds)
     print("获取实时行情数据...")
     bonds = stock_price_processor.StockPirceProcessor().update_kzz_with_market_data()
     return bonds

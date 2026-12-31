@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>成长价值比</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="./canzhai-trend/_shared/js/echarts.min.js"></script>
+  <script src="./gv_rotation.js"></script>
+  <style>
+    #rotation {margin-top:28px;line-height:1.65;color:#263955}
+    #rotation table {width:100%;font-variant-numeric:tabular-nums}
+    #rotation td,#rotation th {text-align:right;padding:8px;border-bottom:1px solid #dde5ef}
+    #rotation tr>:first-child {text-align:left}
+    #gv-results tr.selected {background:#e3f6f2;color:#006854;font-weight:bold}
+    #rotation input,#rotation select {padding:6px;border:1px solid #bcc9da;border-radius:5px}
+    #gv-status {font-size:14px;color:#53657e}
+    #gv-signal {background:#edf5ff;padding:10px 14px;border-left:3px solid #3764c9}
+    #gv-results .gv-plan {text-align:left;white-space:nowrap}
+    .gv-plan strong {color:#145f89}
+    .gv-plan small {display:block;color:#526478}
+    .gv-plan details {white-space:normal;max-width:340px;font-size:13px;color:#334155}
+    .gv-plan summary {cursor:pointer;color:#285caa}
+    #gv-yearly {white-space:nowrap}
+    #gv-yearly small {display:block;color:#64748b;font-weight:normal}
+    #gv-yearly .gain, #gv-daily .gain {color:#bd3333}
+    #gv-yearly .loss, #gv-daily .loss {color:#08754b}
+    #gv-daily .day-return {display:block;font-weight:600}
+    #gv-yearly tbody tr:hover {background:#f1f6fb}
+    #gv-daily {white-space:nowrap;font-size:14px}
+    #gv-daily thead th {position:sticky;top:0;background:#edf3fa;z-index:1}
+    #gv-daily tr>:first-child {position:sticky;left:0;background:#f5f8fc}
+    #gv-daily thead th:first-child {z-index:2}
+    #gv-daily tbody tr:hover td {background:#f1f6fb}
+    #gv-daily .growth {color:#2155af}
+    #gv-daily .value {color:#08754b}
+    #gv-daily .cash {color:#606d80}
+    .gv-name {cursor:help;text-decoration:underline dotted #8494aa;text-underline-offset:4px}
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="nav-links">
+      <a href="index.html" target="_blank">可转债列表</a>
+      <a href="announce.html" target="_blank">公告查询</a>
+      <a href="label.html" target="_blank">标签管理</a>
+      <a href="market_ratio.html" target="_blank">市场比例</a>
+    </div>
+
+    <h1>成长价值比（成长100 / 价值100）</h1>
+
+    <div class="chart-container">
+      <div id="ratioChart" style="width:100%;height:100%;"></div>
+    </div>
+
+    <div class="status-row">
+      <span id="data-status">加载中...</span>
+      <div>
+        <button type="button" id="refresh-button">刷新数据</button>
+        <button type="button" id="reset-zoom-button">重置缩放</button>
+      </div>
+    </div>
+    <section id="rotation">
+      <h2>成长与价值轮动回测</h2>
+      <p>决策日比较两只指数过去 15 个交易日的涨幅，选择较强者。若其 20 日涨幅 ≥ 1%，投入一半仓位。若 120 日涨幅 ≥ −3%，再投入一半。剩余资金持有现金。</p>
+      <p><strong>分化降仓版</strong>把上述目标仓位分成三份，分别检查成长与价值近 4、5、6 日的对数收益差。每有一个窗口的差值绝对值超过 5%，就撤掉对应的一份。两项历史目标为年化超过 30%、最大回撤低于 20%。</p>
+      <form id="gv-form" class="filter-form">
+        <label>开始 <input type="date" id="gv-start" value="2014-01-01" required></label>
+        <label>结束 <input type="date" id="gv-end" required></label>
+        <label>单边费用（万分之） <input type="number" id="gv-fee" min="0" max="100" step=".5" value="5" required></label>
+        <label>决策间隔（交易日） <input id="gv-step" type="number" min="1" step="1" value="1" required></label>
+        <label>仓位上限 <select id="gv-cap"><option value="1">100%</option><option value=".75">75%</option><option value=".5">50%</option></select></label>
+        <button type="submit">重新回测</button>
+        <button type="button" id="gv-revised">仅看指数修订后</button>
+      </form>
+      <p>轮动组合在回测首日前一个交易日收盘首次决策，此后每隔指定交易日数决策一次，均在下一交易日收盘执行。期间持有份额不变。等权组合仍每 20 个交易日再平衡，单指数继续持有。</p>
+      <p id="gv-status" role="status"></p>
+      <p id="gv-signal" role="status"></p>
+      <div style="overflow:auto"><table>
+        <thead>
+          <tr><th rowspan="2">组合</th><th colspan="3" id="gv-asof" style="text-align:center">最新模拟持仓</th><th rowspan="2" style="text-align:left">下一交易日收盘计划</th><th rowspan="2">累计收益</th><th rowspan="2">年化收益</th><th rowspan="2">最大回撤</th>
+            <th rowspan="2" class="gv-name" title="回测区间内，每个交易日收盘后成长100与价值100合计仓位的算术平均值，包含空仓日。">平均资金利用率</th></tr>
+          <tr><th style="text-align:right">成长100</th><th>价值100</th><th>现金</th></tr>
+        </thead>
+        <tbody id="gv-results"></tbody>
+      </table></div>
+      <details open>
+        <summary style="cursor:pointer;font-weight:bold;margin:16px 0 6px">年度收益明细</summary>
+        <div style="overflow:auto"><table id="gv-yearly"></table></div>
+        <p>按自然年统计扣费后收益。首年以初始资金为基准，之后以上年末净值为基准。日期为各年实际覆盖的交易日，未满一年不折算年化。</p>
+      </details>
+      <details id="gv-daily-panel" hidden>
+        <summary style="cursor:pointer;font-weight:bold;margin:16px 0 6px">每日持仓明细</summary>
+        <p>每格显示收盘调仓后的非零仓位和当日收益率。当天涨跌由前一日收盘持仓承担，收益已扣当日交易费用，回测首日计入建仓费。筛选日期不改变收益计算。</p>
+        <div class="filter-form">
+          <label>从 <input type="date" id="gv-from"></label>
+          <label>至 <input type="date" id="gv-to"></label>
+          <button type="button" id="gv-all">全部日期</button>
+          <button type="button" id="gv-prev">上一页</button>
+          <span id="gv-page" role="status"></span>
+          <button type="button" id="gv-next">下一页</button>
+        </div>
+        <div id="gv-scroll" style="overflow:auto;max-height:500px"><table id="gv-daily"></table></div>
+      </details>
+      <label>回撤和稳定性检查
+        <select id="gv-version"></select>
+      </label>
+      <div id="gv-chart" style="height:430px"></div>
+      <p>上图为各组合净值，下图为所选版本的回撤。前一日收盘生成信号，次日收盘调仓。买卖分别计费，期末按收盘估值，现金零收益。仓位上限影响全部分化降仓版本和双周期轮动。</p>
+      <h3 id="gv-check-title">稳定性检查</h3>
+      <p id="gv-summary"></p>
+      <div style="overflow:auto"><table>
+        <thead><tr><th>费用压力与固定历史分段</th><th>年化收益</th><th>最大回撤</th><th>双目标</th></tr></thead>
+        <tbody id="gv-checks"></tbody>
+      </table></div>
+      <details><summary id="gv-rolling-label"></summary>
+        <div style="overflow:auto"><table>
+          <thead><tr><th>完整三年窗口（按年滚动）</th><th>年化收益</th><th>最大回撤</th><th>双目标</th></tr></thead>
+          <tbody id="gv-rolling"></tbody>
+        </table></div>
+      </details>
+      <details><summary>查看所选区间的 9 组相邻参数</summary>
+        <div style="overflow:auto"><table>
+          <thead><tr><th>选强周期 / 分化阈值</th><th>年化收益</th><th>最大回撤</th><th>双目标</th></tr></thead>
+          <tbody id="gv-grid"></tbody>
+        </table></div>
+      </details>
+      <p>参数经历史筛选，属于样本内模拟。<a href="https://www.cnindex.com.cn/zh_information/notices_news/2024y/202410/P020241025663020603564.pdf">两指数于 2024 年 10 月 29 日修订</a>。指数点位不能直接成交，未计跟踪误差和实际冲击成本。</p>
+    </section>
+    <div class="footer">
+      <p>数据来源：<code>国证指数官网 成长100(980080) / 价值100(980081)</code>，更新时间：<code id="updated-time">-</code></p>
+    </div>
+  </div>
+
+  <script>
+    const chartContainer = document.getElementById('ratioChart');
+    const dataStatus = document.getElementById('data-status');
+    const refreshButton = document.getElementById('refresh-button');
+    const resetZoomButton = document.getElementById('reset-zoom-button');
+    const updatedTime = document.getElementById('updated-time');
+
+    let chartInstance = null;
+    let chartData = null;
+    const gv = id => document.getElementById('gv-'+id);
+    const gvChart = echarts.init(gv('chart'));
+    window.addEventListener('resize',()=>gvChart.resize());
+    const variants=[
+      ['分化降仓版',true,'每次分化都按上述规则降仓。'],
+      ['分化降仓版2 · 上涨豁免','rising','所选指数信号日收盘高于前一交易日时免除分化降仓，持平或下跌时照常降仓。'],
+      ['分化降仓版3 · 均线确认','ma5','仅当所选指数收盘低于含当日在内的5日收盘均线时执行分化降仓。'],
+      ['分化降仓版4 · 回调确认','pullback','从出现分化起跟踪所选指数的最高收盘点位。仅当较该峰值回落至少3%时执行分化降仓。回落不足3%时恢复基础仓位。分化消失或强势指数切换后重置峰值。'],
+      ['分化降仓版5 · 限幅','half','分化最多减掉基础仓位的50%。若基础仓位为零，仍持有全部现金。']
+    ];
+    gv('version').innerHTML=variants.map(([name],i)=>`<option value="${i}">${name}</option>`).join('');
+    gv('version').onchange=()=>{if(gv('form').reportValidity()) backtestGV();};
+    function portfolioTips(cap,fee,step){
+      const select=`每 ${step} 个交易日决策一次。决策日收盘比较成长100与价值100近15个交易日的涨幅，选涨幅较高者。两者相同时选价值100，下一交易日收盘调仓。`;
+      const trend=`所选指数近20日涨幅 ≥ 1%、近120日涨幅 ≥ −3%，每满足一项分配仓位上限的一半。当前上限为 ${cap*100}%，两项均不满足时全部持有现金。`;
+      const cost=`按指数收盘点位模拟，买卖各按成交金额的万分之 ${fee} 计费。现金不计息，期末不强制卖出。`;
+      const passive=name=>`回测首日收盘将全部可用资金买入${name}，随后持续持有，用于对比单一指数表现。无轮动和择时，不受仓位上限影响。`;
+      return {
+        ...Object.fromEntries(variants.map(([name,guard,rule])=>[name,[select,trend,
+          '分化降仓规则为比较两指数近4、5、6日的对数收益差。每有一个窗口的差值绝对值超过5%，扣除三分之一基础仓位，剩余资金留作现金。',rule,cost]])),
+        '双周期轮动':[select,trend,'只持有所选指数和现金，不根据两指数短期分化程度额外减仓。',cost],
+        '满仓轮动':[select,'即使两者都下跌，也将全部可用资金投入相对较强者。不使用趋势过滤、分化降仓或仓位上限。',cost],
+        '等权（每20日）':['回测首日收盘各投入50%，此后每隔20个交易日收盘将成长100与价值100恢复至各50%。','两次调仓之间持有份额不变，仓位随指数涨跌变化。不受仓位上限影响。',cost],
+        '成长100':[passive('国证成长100（980080）'),cost],
+        '价值100':[passive('国证价值100（980081）'),cost]
+      };
+    }
+    function portfolioName(r){
+      return `<span class="gv-name" title="${r.tip.join('&#10;&#10;')}">${r.name}</span>`;
+    }
+    function setupDaily(dates,rows){
+      const signals=new Map(rows[0].trades.map(([signal,execution])=>[execution,signal]));
+      const from=gv('from'),to=gv('to'),size=30;
+      const labels=[['growth','成长100'],['value','价值100'],['cash','现金']];
+      function cell(row,i){
+        const h=row.daily[i];
+        const positions=labels.filter(([key])=>h[key]>0).map(([key,name])=>
+          `<span class="${key}">${name} ${(100*h[key]).toFixed(2)}%</span>`).join('<br>');
+        const change=100*(row.curve[i]/(i===0?1:row.curve[i-1])-1);
+        const rounded=Number(change.toFixed(2));
+        const cls=rounded>0?'gain':rounded<0?'loss':'';
+        return positions+`<span class="day-return ${cls}" title="当日扣费后收益率 ${change.toFixed(4)}%">收益 ${rounded>0?'+':''}${rounded.toFixed(2)}%</span>`;
+      }
+      let page=0,indices=[];
+      function render(){
+        const slice=indices.slice(page*size,(page+1)*size);
+        gv('prev').disabled=page===0;
+        gv('next').disabled=(page+1)*size>=indices.length;
+        gv('page').textContent=indices.length
+          ? `共 ${indices.length} 日 · 第 ${page+1} / ${Math.ceil(indices.length/size)} 页`
+          : from.value && to.value && from.value>to.value?'开始日期不能晚于结束日期':'所选区间没有交易日';
+        gv('daily').innerHTML=`<thead><tr><th>交易日</th><th title="当日收盘执行的轮动信号来源日期。横线表示当日不执行新信号。">轮动决策日</th>${rows.map(r=>`<th>${portfolioName(r)}</th>`).join('')}</tr></thead>
+          <tbody>${slice.map(i=>`<tr><th scope="row">${dates[i]}</th><td>${signals.get(dates[i])??'—'}</td>${rows.map(r=>`<td>${cell(r,i)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        gv('scroll').scrollTop=0;
+      }
+      function filter(){
+        page=0;
+        indices=[];
+        for(let i=dates.length-1;i>=0;i--){
+          if(dates[i]>=from.value && (!to.value || dates[i]<=to.value)) indices.push(i);
+        }
+        render();
+      }
+      function reset(){
+        from.value=from.min=to.min=dates[0];
+        to.value=from.max=to.max=dates.at(-1);
+        filter();
+      }
+      from.onchange=to.onchange=filter;
+      gv('all').onclick=reset;
+      gv('prev').onclick=()=>{page--;render();};
+      gv('next').onclick=()=>{page++;render();};
+      reset();
+      gv('daily-panel').hidden=false;
+    }
+    function planReason(e){
+      if(!e) return '';
+      if(e.fixed!=null) return '每20个交易日恢复成长与价值各50%的目标权重。';
+      const pct=x=>(100*x).toFixed(2)+'%';
+      const signed=x=>(x>0?'+':'')+pct(x);
+      const lines=[`${e.look}日涨幅 成长 ${signed(e.growth15)}，价值 ${signed(e.value15)}。选中${e.selected}。`];
+      if(e.full) lines.push('满仓轮动，目标仓位100%。');
+      else {
+        lines.push(`所选指数20日 ${signed(e.r20)}（${e.fast?'满足':'未满足'} ≥1%），120日 ${signed(e.r120)}（${e.slow?'满足':'未满足'} ≥−3%）。`);
+        const base=e.cap*((e.fast?e.blend:0)+(e.slow?1-e.blend:0));
+        lines.push(`基础仓位 ${pct(base)}，上限 ${pct(e.cap)}。`);
+        if(e.divergence){
+          lines.push(e.divergence.map(({n,value})=>`${n}日 ${pct(Math.abs(value))}（${Math.abs(value)>e.spread?'超阈值':'未超阈值'}）`).join('，')+`。阈值 ${pct(e.spread)}。`);
+          const rule={rising:'上涨时免降仓',ma5:'跌破5日均线才降仓',pullback:'分化期间从峰值回落至少3%才降仓',half:'最多减掉基础仓位的50%'}[e.guard];
+          if(rule) lines.push(rule+'。');
+          lines.push(`降仓后保留基础仓位的 ${pct(e.fraction)}。`);
+        }
+      }
+      return lines.join(' ');
+    }
+    function planCell({holdings,plan}){
+      const {wait,target}=plan;
+      if(wait===null) return '继续持有<details><summary>决策依据</summary>单指数基准在期初建仓后持续持有。</details>';
+      if(wait>0) return `保持份额<small>距下次决策还有 ${wait} 个交易日</small>
+        <details><summary>决策依据</summary>尚未到下一次决策执行日，间隔内保持份额不变。</details>`;
+      const assets=[['growth','成长100'],['value','价值100'],['cash','现金']];
+      const weights=assets.filter(([k])=>target[k]>0).map(([k,name])=>
+        name+' '+(100*target[k]).toFixed(2)+'%').join(' · ');
+      const changes=assets.slice(0,2).map(([k,name])=>[target[k]-holdings[k],name])
+        .filter(([delta])=>Math.abs(delta)>=.00005).sort(([a],[b])=>a-b)
+        .map(([delta,name])=>(delta>0?'增持':'减持')+name+' '+(100*Math.abs(delta)).toFixed(2)+' 个百分点');
+      const reason=planReason(plan.evidence);
+      return `<strong>目标 · ${weights}</strong><small>${changes.join('，')||'目标不变，收盘核对权重'}</small>
+        <details title="${reason}"><summary>决策依据</summary><p>${reason}</p></details>`;
+    }
+    function backtestGV(){
+      if(!chartData) return;
+      const pct=x=>(100*x).toFixed(2)+'%';
+      const step=Number(gv('step').value);
+      const configs=[
+        ...variants.map(([name,guard])=>[name,{guard,cap:+gv('cap').value,step}]),
+        ['双周期轮动',{cap:+gv('cap').value,step}],['满仓轮动',{full:true,step}],
+        ['等权（每20日）',{fixed:.5,step:20}],['成长100',{fixed:1}],['价值100',{fixed:0}]
+      ];
+      try {
+        const tips=portfolioTips(+gv('cap').value,+gv('fee').value,step);
+        const rows=configs.map(([name,cfg])=>({name,tip:tips[name],...simulateGV(chartData,{...cfg,recordDaily:true},
+          gv('start').value,gv('end').value,+gv('fee').value/10000)}));
+        const selected=+gv('version').value;
+        const main=rows[selected], dates=chartData.dates.slice(main.first,main.last+1);
+        gv('status').textContent=dates[0]+' 至 '+dates.at(-1)+' · '+dates.length+' 个交易日 · 每 '+step+' 个交易日决策一次 · '+main.name+(gvPass(main)?'同时达标':'未同时达标');
+        gv('check-title').textContent=main.name+' · 稳定性检查';
+        const {cases,grid,rolling}=gvChecks(chartData,+gv('cap').value,dates[0],dates.at(-1),+gv('fee').value/10000,variants[selected][1],step);
+        const checkRows=items=>items.map(r=>`<tr><td>${r.label}</td><td>${pct(r.ann)}</td><td>${pct(r.dd)}</td><td>${gvPass(r)?'达标':'未达标'}</td></tr>`).join('');
+        gv('checks').innerHTML=checkRows(cases);
+        gv('grid').innerHTML=checkRows(grid);
+        gv('rolling').innerHTML=checkRows(rolling);
+        gv('rolling-label').textContent=`截至上年末的 ${rolling.length} 个三年窗口，所选版达标 ${rolling.filter(gvPass).length} 次，双周期轮动达标 ${rolling.filter(r=>r.originalPass).length} 次（窗口重叠）`;
+        gv('summary').textContent='所选区间内，9 组参数中有 '+grid.filter(gvPass).length+' 组同时达标。固定分段独立建仓，沿用所选费用与仓位上限。所有分段都参与过研究，尚无独立样本外验证。';
+        gv('asof').textContent=(main.last===chartData.dates.length-1?'最新':'期末')+'模拟持仓 · '+dates.at(-1)+' 收盘';
+        const next=chartData.dates[main.last+1];
+        gv('signal').textContent=(next?'历史回看 · ':'本地行情末日 · ')+dates.at(-1)+(main.plan.wait?' 轮动非决策日 → ':' 收盘决策 → ')+
+          (next||'下一交易日')+' 收盘模拟执行。增减幅度相对表中模拟仓位，实际差额以执行时的账户权重为准。'+
+          (next?'这是历史信号。':'请核对行情日期及收盘数据是否完整。');
+        gv('results').innerHTML=rows.map(r=>`<tr class="${r===main?'selected':''}"><td>${portfolioName(r)}</td>
+          <td>${pct(r.holdings.growth)}</td><td>${pct(r.holdings.value)}</td><td>${pct(r.holdings.cash)}</td>
+          <td class="gv-plan">${planCell(r)}</td>
+          <td>${pct(r.curve.at(-1)-1)}</td><td>${pct(r.ann)}</td><td>${pct(r.dd)}</td><td>${pct(r.avgUtilization)}</td></tr>`).join('');
+        const annual=gvYearly(dates,rows);
+        gv('yearly').innerHTML=`<thead><tr><th>年度</th>${rows.map(r=>`<th>${portfolioName(r)}</th>`).join('')}</tr></thead>
+          <tbody>${annual.map(({year,from,to,returns})=>`<tr>
+            <th scope="row">${year}<small>${from.slice(5)} 至 ${to.slice(5)}</small></th>
+            ${returns.map(v=>`<td class="${v>0?'gain':v<0?'loss':''}">${v>0?'+':''}${pct(v)}</td>`).join('')}
+          </tr>`).join('')}</tbody>`;
+        setupDaily(dates,rows);
+        gvChart.setOption({
+          color:['#00856d','#b64187','#0891b2','#bb5828','#5641bb','#db8732','#3764c9','#9549bd','#69778e','#799218','#cc4652'],
+          tooltip:{trigger:'axis'},legend:{type:'scroll',tooltip:{show:true,confine:true,
+            extraCssText:'max-width:340px;white-space:normal;line-height:1.6',
+            formatter:p=>(tips[p.name]||[main.name+'当日净值相对历史最高净值的跌幅。']).join('<br>')}},
+          axisPointer:{link:[{xAxisIndex:'all'}]},
+          grid:[{left:65,right:25,top:55,height:210},{left:65,right:25,top:290,height:75}],
+          xAxis:[0,1].map(i=>({gridIndex:i,type:'category',data:dates,boundaryGap:false,axisLabel:{show:i===1}})),
+          yAxis:[{type:'value',name:'净值'},{type:'value',gridIndex:1,axisLabel:{formatter:'{value}%'}}],
+          dataZoom:[{type:'slider',xAxisIndex:[0,1],bottom:0,height:18}],
+          series:[...rows.map(r=>({name:r.name,type:'line',showSymbol:false,data:r.curve.map(x=>+x.toFixed(4))})),
+            {name:'回撤 (%)',type:'line',areaStyle:{opacity:.2},showSymbol:false,xAxisIndex:1,yAxisIndex:1,data:main.draw.map(x=>+(-100*x).toFixed(2))}]
+        },true);
+      } catch(err){
+        gvChart.clear();
+        gv('signal').textContent='未生成调仓计划';
+        gv('daily-panel').hidden=true;
+        gv('asof').textContent='模拟持仓';
+        for(const id of ['results','yearly','checks','grid','summary','rolling','rolling-label']) gv(id).textContent='';
+        gv('status').textContent=err.message;
+      }
+    }
+    function invalidatePlan(){
+      gv('signal').textContent='参数或行情正在更新，请以重新回测后的计划为准。';
+      document.querySelectorAll('#gv-results .gv-plan').forEach(cell=>cell.textContent='待重新计算');
+    }
+    gv('form').oninput=invalidatePlan;
+    gv('form').onsubmit=e=>{e.preventDefault();backtestGV();};
+    gv('revised').onclick=()=>{if(chartData){gv('start').value='2024-10-29';gv('end').value=chartData.dates.at(-1);backtestGV();}};
+
+    function withCacheBust(url) {
+      return url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+    }
+
+    function fetchFresh(url) {
+      return fetch(withCacheBust(url), { cache: 'no-store' });
+    }
+
+    async function loadData() {
+      invalidatePlan();
+      dataStatus.textContent = '加载中...';
+
+      try {
+        const response = await fetchFresh('../stocks/growth_value_ratio.json');
+        const data = await response.json();
+
+        if (!data || !data.dates || data.dates.length === 0) {
+          dataStatus.textContent = '无数据';
+          return;
+        }
+
+        if(!chartData || gv('end').value===chartData.dates.at(-1)) gv('end').value=data.dates.at(-1);
+        chartData = data;
+        backtestGV();
+        const dates = data.dates;
+        const ratios = data.ratio;
+
+        if (chartInstance) {
+          chartInstance.dispose();
+        }
+
+        chartInstance = echarts.init(chartContainer);
+
+        const option = {
+          tooltip: {
+            trigger: 'axis',
+            formatter: function(params) {
+              const idx = params[0].dataIndex;
+              const date = dates[idx];
+              const ratio = ratios[idx];
+              const growthClose = data.growth_close[idx];
+              const valueClose = data.value_close[idx];
+              let result = date + '<br/>';
+              result += '成长100(980080): ' + growthClose.toFixed(2) + '<br/>';
+              result += '价值100(980081): ' + valueClose.toFixed(2) + '<br/>';
+              result += '成长价值比: ' + ratio.toFixed(4);
+              return result;
+            }
+          },
+          legend: {
+            data: ['成长100(980080)', '价值100(980081)', '成长价值比'],
+            top: 0
+          },
+          grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '15%',
+            top: '10%',
+            containLabel: true
+          },
+          dataZoom: [
+            {
+              type: 'inside',
+              xAxisIndex: 0,
+              start: 0,
+              end: 100,
+              zoomLock: false
+            },
+            {
+              type: 'slider',
+              xAxisIndex: 0,
+              start: 0,
+              end: 100,
+              bottom: 10,
+              height: 30,
+              borderColor: '#ccc',
+              fillerColor: 'rgba(47, 108, 229, 0.2)',
+              handleStyle: {
+                color: '#2f6ce5'
+              },
+              textStyle: {
+                color: '#666'
+              }
+            }
+          ],
+          xAxis: {
+            type: 'category',
+            boundaryGap: false,
+            data: dates,
+            axisLabel: {
+              rotate: 45,
+              fontSize: 11
+            }
+          },
+          yAxis: [
+            {
+              type: 'value',
+              name: '指数点位',
+              axisLabel: {
+                formatter: '{value}'
+              },
+              scale: true
+            },
+            {
+              type: 'value',
+              name: '比值',
+              axisLabel: {
+                formatter: '{value}'
+              },
+              scale: true,
+              splitLine: {
+                show: false
+              }
+            }
+          ],
+          series: [
+            {
+              name: '成长100(980080)',
+              type: 'line',
+              smooth: true,
+              symbol: 'none',
+              lineStyle: {
+                color: '#ff6384',
+                width: 2
+              },
+              data: data.growth_close
+            },
+            {
+              name: '价值100(980081)',
+              type: 'line',
+              smooth: true,
+              symbol: 'none',
+              lineStyle: {
+                color: '#36a2eb',
+                width: 2
+              },
+              data: data.value_close
+            },
+            {
+              name: '成长价值比',
+              type: 'line',
+              smooth: true,
+              symbol: 'none',
+              yAxisIndex: 1,
+              lineStyle: {
+                color: '#9966ff',
+                width: 2
+              },
+              data: ratios
+            }
+          ]
+        };
+
+        chartInstance.setOption(option);
+
+        dataStatus.textContent = `已加载 ${dates.length} 条数据，时间范围：${dates[0]} - ${dates[dates.length - 1]}，最新：成长100 ${data.growth_close[dates.length - 1].toFixed(2)} / 价值100 ${data.value_close[dates.length - 1].toFixed(2)} / 比值 ${ratios[ratios.length - 1].toFixed(4)}`;
+        updatedTime.textContent = data.updated || '-';
+
+        window.addEventListener('resize', function() {
+          if (chartInstance) {
+            chartInstance.resize();
+          }
+        });
+
+      } catch (error) {
+        dataStatus.textContent = '加载失败: ' + error.message;
+        console.error('Error loading data:', error);
+      }
+    }
+
+    refreshButton.addEventListener('click', function() {
+      loadData();
+    });
+
+    resetZoomButton.addEventListener('click', function() {
+      if (chartInstance) {
+        chartInstance.dispatchAction({
+          type: 'dataZoom',
+          start: 0,
+          end: 100
+        });
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,9 +1,140 @@
 # coding=utf-8
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from gm.api import *
+import glob
 import json
 import os
+import threading
+import time
 import pandas as pd
+
+from file_utils import KZZ_PATH, save_json_atomic
+
+ST_BACKFILL_START = '2015-01-01'  # ST 历史补齐起点
+ST_BACKFILL_WORKERS = 16          # 补齐历史时并发拉取的线程数
+
+# 掘金 stk_get_daily_valuation 支持的全部估值指标字段（35 个）
+VALUATION_FIELDS = [
+    'pe_ttm', 'pe_lyr', 'pe_mrq', 'pe_1q', 'pe_2q', 'pe_3q',
+    'pe_ttm_cut', 'pe_lyr_cut', 'pe_mrq_cut', 'pe_1q_cut', 'pe_2q_cut', 'pe_3q_cut',
+    'pb_lyr', 'pb_mrq', 'pb_lyr_1', 'pb_mrq_1',
+    'pcf_ttm_oper', 'pcf_ttm_ncf', 'pcf_lyr_oper', 'pcf_lyr_ncf',
+    'ps_ttm', 'ps_lyr', 'ps_mrq', 'ps_1q', 'ps_2q', 'ps_3q',
+    'peg_lyr', 'peg_mrq', 'peg_1q', 'peg_2q', 'peg_3q',
+    'peg_np_cgr', 'peg_npp_cgr', 'dy_ttm', 'dy_lfy',
+]
+VALUATION_FIELD_BATCH = 20                # 接口单次最多 20 个字段
+VALUATION_BACKFILL_START = '2015-01-01'   # 首次全量下载起点
+VALUATION_WORKERS = 8                     # 全量下载并发线程数
+VALUATION_FAST_TAIL_DAYS = 60             # 本地最新日期在此天数内走截面接口批量补，否则逐只回补
+KLINE_FAST_TAIL_DAYS = 60                 # K线本地最新日期在此天数内走批量接口，否则逐只回补
+
+# 财务报表（利润表/现金流量表/财务主要指标/财务衍生指标）字段，按掘金文档全量字段
+INCOME_FIELDS = [
+    'ttl_inc_oper', 'inc_oper', 'net_inc_int', 'exp_int', 'net_inc_fee_comm', 'inc_rin_prem',
+    'net_inc_secu_agy', 'inc_fee_comm', 'in_prem_earn', 'inc_in_biz', 'rin_prem_cede',
+    'unear_prem_rsv', 'net_inc_uw', 'net_inc_cust_ast_mgmt', 'inc_fx', 'inc_other_oper',
+    'inc_oper_balance', 'ttl_inc_oper_other', 'ttl_cost_oper', 'cost_oper', 'exp_oper',
+    'biz_tax_sur', 'exp_sell', 'exp_adm', 'exp_rd', 'exp_fin', 'int_fee', 'inc_int',
+    'exp_oper_adm', 'exp_rin', 'rfd_prem', 'comp_pay', 'rin_clm_pay', 'draw_insur_liab',
+    'amor_insur_liab', 'exp_ph_dvd', 'exp_fee_comm', 'other_oper_cost', 'oper_exp_balance',
+    'exp_oper_other', 'ttl_cost_oper_other', 'inc_inv', 'inv_inv_jv_p', 'inc_ast_dspl',
+    'ast_impr_loss', 'cred_impr_loss', 'inc_fv_chg', 'inc_other', 'oper_prof_balance',
+    'oper_prof', 'inc_noper', 'exp_noper', 'ttl_prof_balance', 'oper_prof_other', 'ttl_prof',
+    'inc_tax', 'net_prof', 'oper_net_prof', 'net_prof_pcom', 'min_int_inc', 'end_net_prof',
+    'net_prof_other', 'eps_base', 'eps_dil', 'other_comp_inc', 'other_comp_inc_pcom',
+    'other_comp_inc_min', 'ttl_comp_inc', 'ttl_comp_inc_pcom', 'ttl_comp_inc_min',
+    'prof_pre_merge', 'net_rsv_in_contr', 'net_pay_comp', 'net_loss_ncur_ast',
+    'amod_fin_asst_end', 'cash_flow_hedging_pl', 'cur_trans_diff', 'gain_ncur_ast',
+    'afs_fv_chg_pl', 'oth_eqy_inv_fv_chg', 'oth_debt_inv_fv_chg', 'oth_debt_inv_cred_impr',
+]
+CASHFLOW_FIELDS = [
+    'cash_rcv_sale', 'net_incr_cust_dpst_ob', 'net_incr_cust_dpst', 'net_incr_dpst_ob',
+    'net_incr_brw_cb', 'net_incr_ln_fm_oth', 'cash_rcv_orig_in', 'net_cash_rcv_rin_biz',
+    'net_incr_ph_dpst_inv', 'net_decrdpst_cb_ob', 'net_decr_cb', 'net_decr_ob_fin_inst',
+    'net_cert_dpst', 'net_decr_trd_fin', 'net_incr_trd_liab', 'cash_rcv_int_fee',
+    'cash_rcv_int', 'cash_rcv_fee', 'net_incr_lnfm_sell_repo', 'net_incr_ln_fm',
+    'net_incr_sell_repo', 'net_decr_lnto_pur_resell', 'net_decr_ln_cptl', 'net_dect_pur_resell',
+    'net_incr_repo', 'net_decr_repo', 'tax_rbt_rcv', 'net_cash_rcv_trd', 'cash_rcv_oth_oper',
+    'net_cash_agy_secu_trd', 'cash_rcv_pur_resell', 'net_cash_agy_secu_uw', 'cash_rcv_dspl_debt',
+    'canc_loan_rcv', 'cf_in_oper', 'cash_pur_gds_svc', 'net_incr_ln_adv_cust',
+    'net_decr_brw_cb', 'net_incr_dpst_cb_ob', 'net_incr_cb', 'net_incr_ob_fin_inst',
+    'net_decr_dpst_ob', 'net_decr_issu_cert_dpst', 'net_incr_lnto_pur_resell', 'net_incr_ln_to',
+    'net_incr_pur_resell', 'net_decr_lnfm_sell_repo', 'net_decr_ln_fm', 'net_decr_sell_repo',
+    'net_incr_trd_fin', 'net_decr_trd_liab', 'cash_pay_indem_orig', 'net_cash_pay_rin_biz',
+    'cash_pay_int_fee', 'cash_pay_int', 'cash_pay_fee', 'ph_dvd_pay', 'net_decr_ph_dpst_inv',
+    'cash_pay_emp', 'cash_pay_tax', 'net_cash_pay_trd', 'cash_pay_oth_oper',
+    'net_incr_dspl_trd_fin', 'cash_pay_fin_leas', 'net_decr_agy_secu_pay', 'net_decr_dspl_trd_fin',
+    'cf_out_oper', 'net_cf_oper', 'cash_rcv_sale_inv', 'inv_inc_rcv', 'cash_rcv_dvd_prof',
+    'cash_rcv_dspl_ast', 'cash_rcv_dspl_sub_oth', 'cash_rcv_oth_inv', 'cf_in_inv',
+    'pur_fix_intg_ast', 'cash_out_dspl_sub_oth', 'cash_pay_inv', 'net_incr_ph_plge_ln',
+    'add_cash_pled_dpst', 'net_incr_plge_ln', 'net_cash_get_sub', 'net_pay_pur_resell',
+    'cash_pay_oth_inv', 'cf_out_inv', 'net_cf_inv', 'cash_rcv_cptl', 'sub_rcv_ms_inv',
+    'brw_rcv', 'cash_rcv_bnd_iss', 'net_cash_rcv_sell_repo', 'cash_rcv_oth_fin',
+    'issu_cert_dpst', 'cf_in_fin_oth', 'cf_in_fin', 'cash_rpay_brw', 'cash_pay_bnd_int',
+    'cash_pay_dvd_int', 'sub_pay_dvd_prof', 'cash_pay_oth_fin', 'net_cash_pay_sell_repo',
+    'cf_out_fin', 'net_cf_fin', 'efct_er_chg_cash', 'net_incr_cash_eq', 'cash_cash_eq_bgn',
+    'cash_cash_eq_end', 'net_prof', 'ast_impr', 'accr_prvs_ln_impa', 'accr_prvs_oth_impa',
+    'accr_prem_rsv', 'accr_unearn_prem_rsv', 'defr_fix_prop', 'depr_oga_cba',
+    'amor_intg_ast_lt_exp', 'amort_intg_ast', 'amort_lt_exp_ppay', 'dspl_ast_loss',
+    'fair_val_chg_loss', 'fv_chg_loss', 'dfa', 'fin_exp', 'inv_loss', 'exchg_loss',
+    'dest_incr', 'loan_decr', 'cash_pay_bnd_int_iss', 'dfr_tax', 'dfr_tax_ast_decr',
+    'dfr_tax_liab_incr', 'invt_decr', 'decr_rcv_oper', 'incr_pay_oper', 'oth', 'cash_end',
+    'cash_bgn', 'cash_eq_end', 'cash_eq_bgn', 'cred_impr_loss', 'est_liab_add', 'dr_cnv_cptl',
+    'cptl_bnd_expr_one_y', 'fin_ls_fix_ast', 'amort_dfr_inc', 'depr_inv_prop', 'trd_fin_decr',
+    'im_net_cf_oper', 'im_net_incr_cash_eq',
+]
+FINANCE_PRIME_FIELDS = [
+    'eps_basic', 'eps_dil', 'eps_basic_cut', 'eps_dil_cut', 'net_cf_oper_ps', 'bps_pcom_ps',
+    'ttl_ast', 'ttl_liab', 'share_cptl', 'ttl_inc_oper', 'inc_oper', 'oper_prof', 'ttl_prof',
+    'ttl_eqy_pcom', 'net_prof_pcom', 'net_prof_pcom_cut', 'roe', 'roe_weight_avg', 'roe_cut',
+    'roe_weight_avg_cut', 'net_cf_oper', 'eps_yoy', 'inc_oper_yoy', 'ttl_inc_oper_yoy',
+    'net_prof_pcom_yoy', 'bps_sh', 'net_asset', 'net_prof', 'net_prof_cut',
+]
+FINANCE_DERIV_FIELDS = [
+    'eps_basic', 'eps_dil2', 'eps_dil', 'eps_basic_cut', 'eps_dil2_cut', 'eps_dil_cut', 'bps',
+    'net_cf_oper_ps', 'ttl_inc_oper_ps', 'inc_oper_ps', 'ebit_ps', 'cptl_rsv_ps', 'sur_rsv_ps',
+    'retain_prof_ps', 'retain_inc_ps', 'net_cf_ps', 'fcff_ps', 'fcfe_ps', 'ebitda_ps', 'roe',
+    'roe_weight', 'roe_avg', 'roe_cut', 'roe_weight_cut', 'ocf_toi', 'eps_dil_yoy',
+    'net_cf_oper_ps_yoy', 'ttl_inc_oper_yoy', 'inc_oper_yoy', 'oper_prof_yoy', 'ttl_prof_yoy',
+    'net_prof_pcom_yoy', 'net_prof_pcom_cut_yoy', 'net_cf_oper_yoy', 'roe_yoy', 'net_asset_yoy',
+    'ttl_liab_yoy', 'ttl_asset_yoy', 'net_cash_flow_yoy', 'bps_gr_begin_year',
+    'ttl_asset_gr_begin_year', 'ttl_eqy_pcom_gr_begin_year', 'net_debt_eqy_ev',
+    'int_debt_eqy_ev', 'eps_bas_yoy', 'ebit', 'ebitda', 'ebit_inverse', 'ebitda_inverse',
+    'nr_prof_loss', 'net_prof_cut', 'gross_prof', 'oper_net_inc', 'val_chg_net_inc', 'exp_rd',
+    'ttl_inv_cptl', 'work_cptl', 'net_work_cptl', 'tg_asset', 'retain_inc', 'int_debt',
+    'net_debt', 'curr_liab_non_int', 'ncur_liab_non_int', 'fcff', 'fcfe', 'cur_depr_amort',
+    'eqy_mult_dupont', 'net_prof_pcom_np', 'net_prof_tp', 'ttl_prof_ebit', 'roe_cut_avg',
+    'roe_add', 'roe_ann', 'roa', 'roa_ann', 'jroa', 'jroa_ann', 'roic', 'sale_npm', 'sale_gpm',
+    'sale_cost_rate', 'sale_exp_rate', 'net_prof_toi', 'oper_prof_toi', 'ebit_toi',
+    'ttl_cost_oper_toi', 'exp_oper_toi', 'exp_admin_toi', 'exp_fin_toi', 'ast_impr_loss_toi',
+    'ebitda_toi', 'oper_net_inc_tp', 'val_chg_net_inc_tp', 'net_exp_noper_tp', 'inc_tax_tp',
+    'net_prof_cut_np', 'eqy_mult', 'curr_ast_ta', 'ncurr_ast_ta', 'tg_ast_ta',
+    'ttl_eqy_pcom_tic', 'int_debt_tic', 'curr_liab_tl', 'ncurr_liab_tl', 'ast_liab_rate',
+    'quick_rate', 'curr_rate', 'cons_quick_rate', 'liab_eqy_rate', 'ttl_eqy_pcom_tl',
+    'ttl_eqy_pcom_debt', 'tg_ast_tl', 'tg_ast_int_debt', 'tg_ast_net_debt', 'ebitda_tl',
+    'net_cf_oper_tl', 'net_cf_oper_int_debt', 'net_cf_oper_curr_liab', 'net_cf_oper_net_liab',
+    'ebit_int_cover', 'long_liab_work_cptl', 'ebitda_int_debt', 'oper_cycle',
+    'inv_turnover_days', 'acct_rcv_turnover_days', 'inv_turnover_rate',
+    'acct_rcv_turnover_rate', 'curr_ast_turnover_rate', 'fix_ast_turnover_rate',
+    'ttl_ast_turnover_rate', 'cash_rcv_sale_oi', 'net_cf_oper_oi', 'net_cf_oper_oni',
+    'cptl_exp_da', 'cash_rate', 'acct_pay_turnover_days', 'acct_pay_turnover_rate',
+    'net_oper_cycle', 'ttl_cost_oper_yoy', 'net_prof_yoy', 'net_cf_oper_np',
+]
+FINANCE_FIELD_BATCH = 20          # 接口单次最多 20 个字段
+FINANCE_BACKFILL_START = '2015-01-01'
+FINANCE_DATA_TYPE = None           # 合并口径：有调整用 102，否则退 101/100（接口默认行为）
+FINANCE_WORKERS = 8
+FINANCE_STALL_TIMEOUT = 240        # 连续无任务完成超过该秒数则判定卡死并退出，便于外层自动重启
+
+# 四张财务报表：名称、本地目录、接口函数、字段
+FINANCE_TABLES = [
+    {'name': '利润表', 'dir': 'lrb', 'func': stk_get_fundamentals_income, 'fields': INCOME_FIELDS},
+    {'name': '现金流量表', 'dir': 'xjllb', 'func': stk_get_fundamentals_cashflow, 'fields': CASHFLOW_FIELDS},
+    {'name': '财务主要指标', 'dir': 'zyzb', 'func': stk_get_finance_prime, 'fields': FINANCE_PRIME_FIELDS},
+    {'name': '财务衍生指标', 'dir': 'yszb', 'func': stk_get_finance_deriv, 'fields': FINANCE_DERIV_FIELDS},
+]
 
 class StockPirceProcessor:
    
@@ -17,7 +148,9 @@ class StockPirceProcessor:
         if isinstance(stock, str):
             stock = int(stock)
         stock = f'{stock:06d}'
-        if stock.startswith("6"):
+        if stock.startswith("920"):
+            ssymbol = f'BJSE.{stock}'
+        elif stock.startswith("6"):
             ssymbol = f'SHSE.{stock}'
         elif stock.startswith("9"):
             ssymbol = f'SHSE.{stock}'
@@ -30,7 +163,7 @@ class StockPirceProcessor:
         elif stock.startswith("5"):
             ssymbol = f'SHSE.{stock}'
         elif stock.startswith("2"):
-            ssymbol = f'SHSE.{stock}'
+            ssymbol = f'SZSE.{stock}'
         else:
             ssymbol = f'SZSE.{stock}'
         return ssymbol
@@ -471,7 +604,7 @@ class StockPirceProcessor:
 
     def update_kzz_with_market_data(self):
         # 1. 读取kzz/all.json文件
-        with open('kzz/all.json', 'r', encoding='utf-8') as f:
+        with open(KZZ_PATH, 'r', encoding='utf-8') as f:
             kzz_list = json.load(f)
         
         # 2. 获取所有可转债代码
@@ -582,8 +715,7 @@ class StockPirceProcessor:
             kzz['cash_debt_ratio'] = get_cash_debt_ratio(stock_code)
         
         # 6. 重新写回all.json
-        with open('kzz/all.json', 'w', encoding='utf-8') as f:
-            json.dump(kzz_list, f, ensure_ascii=False, indent=2)
+        save_json_atomic(KZZ_PATH, kzz_list)
         
         print(f"{datetime.now()} 已更新 {len(kzz_list)} 只可转债数据")
         return kzz_list
@@ -605,8 +737,133 @@ class StockPirceProcessor:
             end_date = datetime.now().strftime('%Y-%m-%d')
         
         base_dir = 'stocks/kline'
-        
+        end_dt = datetime.strptime(end_date, '%Y-%m-%d')
+        tail_start = (end_dt - timedelta(days=KLINE_FAST_TAIL_DAYS)).strftime('%Y-%m-%d')
+
+        # 分流：只差最近几天的股票走批量接口；无本地文件或落后太多的逐只回补
+        tail_items = []   # (code, symbol, last_date)
+        fallback = []     # (stock_code)
         for stock_code in stock_list:
+            symbol = self.get_stock_symbol(stock_code)
+            code = symbol.split('.')[1]
+            file_path = os.path.join(base_dir, code[:2], f"{code}.parquet")
+            last_date = None
+            if os.path.exists(file_path):
+                try:
+                    date_df = pd.read_parquet(file_path, columns=['date'])
+                    if not date_df.empty:
+                        last_date = str(date_df['date'].max())[:10]
+                except Exception:
+                    last_date = None
+            if (not last_date or last_date < tail_start
+                    or (start_date and start_date < tail_start)):
+                fallback.append(stock_code)
+            elif last_date < end_date:
+                tail_items.append((code, symbol, last_date))
+
+        print(f"K线下载: 共 {len(stock_list)} 只，批量增量 {len(tail_items)} 只，逐只回补 {len(fallback)} 只", flush=True)
+        if tail_items:
+            self._download_kline_tail(tail_items, end_date, base_dir)
+        for stock_code in fallback:
+            self._download_stock_kline_one(stock_code, start_date, end_date)
+
+    def _download_kline_tail(self, tail_items, end_date, base_dir):
+        """用多标的/截面接口批量补齐最近几天的K线，避免逐只三次请求"""
+        code_next = {
+            code: (datetime.strptime(last_date, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+            for code, symbol, last_date in tail_items
+        }
+        symbol_by_code = {code: symbol for code, symbol, last_date in tail_items}
+        min_start = min(code_next.values())
+
+        # 1) 价格：history 支持多标的，按 500 只分批
+        symbols = list(symbol_by_code.values())
+        price_map = {}   # (code, date) -> (close, high)
+        for i in range(0, len(symbols), 500):
+            chunk = symbols[i:i + 500]
+            price_data = history(
+                symbol=chunk,
+                frequency='1d',
+                start_time=min_start,
+                end_time=end_date,
+                fields='symbol, close, high, eob',
+                adjust=ADJUST_POST,
+                df=False
+            )
+            for row in price_data or []:
+                code = str(row['symbol']).split('.')[1]
+                day = row['eob'].strftime('%Y-%m-%d') if hasattr(row['eob'], 'strftime') else str(row['eob'])[:10]
+                price_map[(code, day)] = (row['close'], row['high'])
+
+        trade_days = sorted({day for (_code, day) in price_map})
+        if not trade_days:
+            print("K线增量: 无新交易数据", flush=True)
+            return
+
+        # 2) 市值与估值：按交易日走截面接口
+        mv_map = {}
+        val_map = {}
+        for day in trade_days:
+            day_codes = [code for code in code_next if (code, day) in price_map]
+            if not day_codes:
+                continue
+            for i in range(0, len(day_codes), 500):
+                chunk_codes = day_codes[i:i + 500]
+                chunk_symbols = [symbol_by_code[c] for c in chunk_codes]
+                mv_data = stk_get_daily_mktvalue_pt(symbols=chunk_symbols, fields='tot_mv',
+                                                    trade_date=day, df=False)
+                for row in mv_data or []:
+                    mv_map[(str(row['symbol']).split('.')[1], day)] = row.get('tot_mv')
+                val_data = stk_get_daily_valuation_pt(symbols=chunk_symbols, fields='pe_ttm_cut,dy_lfy',
+                                                      trade_date=day, df=False)
+                for row in val_data or []:
+                    val_map[(str(row['symbol']).split('.')[1], day)] = (row.get('pe_ttm_cut'), row.get('dy_lfy'))
+
+        # 3) 按股票汇总后一次读改写
+        new_by_code = {}
+        for (code, day), (close, high) in price_map.items():
+            if day < code_next.get(code, day):
+                continue
+            val = val_map.get((code, day)) or (None, None)
+            new_by_code.setdefault(code, []).append({
+                'date': day,
+                'close': close,
+                'high': high,
+                'tot_mv': mv_map.get((code, day)),
+                'pe_ttm_cut': val[0],
+                'dy_lfy': val[1],
+            })
+
+        def merge_write(code, rows):
+            file_path = os.path.join(base_dir, code[:2], f"{code}.parquet")
+            add_df = pd.DataFrame(rows)
+            if os.path.exists(file_path):
+                existing = pd.read_parquet(file_path)
+                cols = list(existing.columns) + [c for c in add_df.columns if c not in existing.columns]
+                merged = pd.concat([existing, add_df], ignore_index=True).reindex(columns=cols)
+            else:
+                merged = add_df
+            merged = merged.drop_duplicates(subset=['date'], keep='last')
+            merged = merged.sort_values('date').reset_index(drop=True)
+            merged.to_parquet(file_path, index=False)
+
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            futures = [executor.submit(merge_write, code, rows) for code, rows in new_by_code.items()]
+            for fut in futures:
+                try:
+                    fut.result()
+                except Exception as e:
+                    print(f"K线写回失败: {e}")
+        print(f"K线增量: {len(trade_days)} 个交易日，写回 {len(new_by_code)} 只", flush=True)
+
+    def _download_stock_kline_one(self, stock_code, start_date=None, end_date=None):
+        """单只股票K线区间下载（首次全量/落后较多时使用）"""
+        if end_date is None:
+            end_date = datetime.now().strftime('%Y-%m-%d')
+        
+        base_dir = 'stocks/kline'
+        
+        if True:
             symbol = self.get_stock_symbol(stock_code)
             code = symbol.split('.')[1]
             code_prefix = code[:2]
@@ -636,7 +893,7 @@ class StockPirceProcessor:
             
             if download_start_date and download_start_date > end_date:
                 print(f"股票 {stock_code} 数据已是最新，无需下载")
-                continue
+                return
             
             print(f"开始下载股票 {stock_code} 数据，日期范围: {download_start_date} ~ {end_date}")
             
@@ -679,7 +936,7 @@ class StockPirceProcessor:
                 
                 if not all_price_dfs:
                     print(f"股票 {stock_code} 在 {download_start_date} ~ {end_date} 期间无价格数据")
-                    continue
+                    return
                 
                 price_df = pd.concat(all_price_dfs, ignore_index=True)
                 
@@ -733,11 +990,13 @@ class StockPirceProcessor:
                 print(f"下载股票 {stock_code} 数据失败: {e}")
 
     def download_st_history(self, stock_list=None, start_date=None, end_date=None):
-        """增量更新历史 ST 标记（掘金 get_symbols 的逐日 is_st 字段）
+        """更新历史 ST 标记（掘金 is_st 字段），维护本地缓存 stocks/st_history.json
 
-        按交易日拉取全市场 ST 名单，写入 stocks/st_history.json。
-        每个交易日每个交易所调用 1 次，日常增量只需 1~3 次调用。
-        stock_list 仅为调用参数兼容，实际按日期同步全市场。
+        日常增量：按交易日拉取全市场 ST 名单（每交易日每交易所 1 次调用）。
+        首次补齐：缓存未覆盖 2015 年起时，按股票调用 get_history_symbol 补齐
+        完整历史（约十余分钟，仅一次；中断后下次自动继续）。补齐后回测直接
+        读本地缓存，不再联网。
+        stock_list 仅为调用参数兼容，实际同步全市场。
         """
         if end_date is None:
             end_date = datetime.now().strftime('%Y-%m-%d')
@@ -757,12 +1016,20 @@ class StockPirceProcessor:
             # 首次建立全局覆盖：从已有最新覆盖日开始，避免漏掉当天
             ends = [v.get('end', '') for k, v in cache.items()
                     if k != '_meta' and isinstance(v, dict) and v.get('end')]
-            sync_start = max(ends) if ends else (start_date or '2015-01-01')
+            sync_start = max(ends) if ends else (start_date or ST_BACKFILL_START)
 
-        if sync_start > end_date:
+        if sync_start <= end_date:
+            self._sync_st_days(cache, cache_file, sync_start, end_date)
+        else:
             print("ST 数据已是最新")
-            return
 
+        # 首次补齐 2015 年以来的完整历史，补齐后回测无需再联网
+        if not meta.get('start') or meta['start'] > ST_BACKFILL_START:
+            self.backfill_st_history(cache, cache_file, end_date)
+
+    def _sync_st_days(self, cache, cache_file, sync_start, end_date):
+        """按交易日增量拉取全市场 ST 名单，写入缓存"""
+        meta = cache.get('_meta') or {}
         print(f"开始更新 ST 数据: {sync_start} ~ {end_date}")
         exchanges = ['SHSE', 'SZSE', 'BJSE']
         cur = datetime.strptime(sync_start, '%Y-%m-%d')
@@ -816,6 +1083,418 @@ class StockPirceProcessor:
             print(f"保存 ST 缓存失败: {e}")
             return
         print(f"ST 数据更新完成: {updated_days} 个交易日，缓存 {len(cache) - 1} 只")
+
+    def _fetch_symbol_st(self, symbol, start, end):
+        """拉取单只股票在区间内的全部 ST 日期"""
+        recs = get_history_symbol(symbol, start, end)
+        return [str(r.get('trade_date', ''))[:10] for r in recs if r.get('is_st')]
+
+    def backfill_st_history(self, cache, cache_file, end_date):
+        """按股票补齐 2015 年以来的 ST 历史（仅补缓存未覆盖的股票）
+
+        每 200 只落盘一次；只要有股票失败就不更新 _meta 覆盖起点，
+        下次运行会继续补齐，避免把缺失数据误判为“非 ST”。
+        """
+        todo = []
+        for path in sorted(glob.glob(os.path.join('stocks', 'kline', '*', '*.parquet'))):
+            code = os.path.basename(path)[:-8]
+            if len(code) != 6 or code[0] not in ('6', '0', '3'):
+                continue
+            sym = self.get_stock_symbol(code)
+            ent = cache.get(sym) or {}
+            if (ent.get('start') or '') <= ST_BACKFILL_START and (ent.get('end') or '') >= end_date:
+                continue
+            todo.append(sym)
+        if not todo:
+            meta = cache.get('_meta') or {}
+            if (meta.get('start') or '') != ST_BACKFILL_START:
+                meta['start'] = ST_BACKFILL_START
+                meta['end'] = max(meta.get('end') or '', end_date)
+                cache['_meta'] = meta
+                with open(cache_file, 'w', encoding='utf-8') as f:
+                    json.dump(cache, f, ensure_ascii=False)
+            print("ST 历史已完整覆盖 2015 年至今")
+            return
+
+        print(f"ST 历史补齐开始: {len(todo)} 只股票（{ST_BACKFILL_START} ~ {end_date}），约需十余分钟")
+        fails = []
+        done = 0
+        with ThreadPoolExecutor(max_workers=ST_BACKFILL_WORKERS) as ex:
+            futs = {ex.submit(self._fetch_symbol_st, sym, ST_BACKFILL_START, end_date): sym for sym in todo}
+            for fut in as_completed(futs):
+                sym = futs[fut]
+                done += 1
+                try:
+                    dates_st = fut.result()
+                except Exception as e:
+                    fails.append(sym)
+                    print(f"ST 历史补齐失败 {sym}: {e}")
+                    continue
+                ent = cache.get(sym) or {}
+                merged = set(ent.get('st') or []) | set(dates_st)
+                cache[sym] = {
+                    'start': ST_BACKFILL_START,
+                    'end': max(end_date, ent.get('end') or ''),
+                    'st': sorted(merged),
+                }
+                if done % 200 == 0:
+                    print(f"ST 历史补齐 {done}/{len(todo)}")
+                    with open(cache_file, 'w', encoding='utf-8') as f:
+                        json.dump(cache, f, ensure_ascii=False)
+
+        with open(cache_file, 'w', encoding='utf-8') as f:
+            json.dump(cache, f, ensure_ascii=False)
+        if fails:
+            print(f"ST 历史补齐未完成: {len(fails)} 只失败，下次继续")
+            return
+        meta = cache.get('_meta') or {}
+        meta['start'] = ST_BACKFILL_START
+        meta['end'] = max(meta.get('end') or '', end_date)
+        cache['_meta'] = meta
+        with open(cache_file, 'w', encoding='utf-8') as f:
+            json.dump(cache, f, ensure_ascii=False)
+        print(f"ST 历史补齐完成: 覆盖 {ST_BACKFILL_START} ~ {meta['end']}，缓存 {len(cache) - 1} 只")
+
+    def download_valuation_history(self, stock_list=None, start_date=None, end_date=None):
+        """下载估值指标全字段日频数据，维护本地缓存 stocks/valuation/{代码前两位}/{代码}.parquet
+
+        参考 ST 历史的处理方式：首次从 VALUATION_BACKFILL_START 全量下载，
+        之后每天按每只股票本地最新日期增量下载，已是最新的股票直接跳过。
+        stk_get_daily_valuation 单次最多 20 个字段，35 个字段分两批请求后按日期合并。
+
+        stock_list: 6 位股票代码列表，None 时取本地 kline 目录下的全部股票
+        """
+        if end_date is None:
+            end_date = datetime.now().strftime('%Y-%m-%d')
+        if start_date is None:
+            start_date = VALUATION_BACKFILL_START
+        if stock_list is None:
+            stock_list = self._list_local_kline_codes()
+
+        base_dir = os.path.join('stocks', 'valuation')
+        total = len(stock_list)
+        print(f"估值指标下载开始: {total} 只，日期范围 {start_date} ~ {end_date}", flush=True)
+
+        # 按本地最新日期分流：只差最近几天的股票走截面接口按日期批量补；
+        # 无本地文件或落后超过 VALUATION_FAST_TAIL_DAYS 的股票逐只回补历史
+        tail_start = (datetime.strptime(end_date, '%Y-%m-%d')
+                      - timedelta(days=VALUATION_FAST_TAIL_DAYS)).strftime('%Y-%m-%d')
+        end_dt = datetime.strptime(end_date, '%Y-%m-%d')
+        need_by_date = {}   # 交易日 -> {股票代码: symbol}
+        fallback = []       # 需要逐只区间下载的股票
+        for stock_code in stock_list:
+            stock_code = str(stock_code).zfill(6)
+            file_path = os.path.join(base_dir, stock_code[:2], f"{stock_code}.parquet")
+            last_date = None
+            if os.path.exists(file_path):
+                try:
+                    date_df = pd.read_parquet(file_path, columns=['date'])
+                    if not date_df.empty:
+                        last_date = str(date_df['date'].max())[:10]
+                except Exception:
+                    last_date = None
+            if not last_date or last_date < tail_start:
+                fallback.append(stock_code)
+                continue
+            cur = datetime.strptime(last_date, '%Y-%m-%d') + timedelta(days=1)
+            while cur <= end_dt:
+                need_by_date.setdefault(cur.strftime('%Y-%m-%d'), {})[stock_code] = self.get_stock_symbol(stock_code)
+                cur += timedelta(days=1)
+
+        print(f"估值指标: 截面增量 {total - len(fallback)} 只（待补 {len(need_by_date)} 个日期），"
+              f"逐只回补 {len(fallback)} 只", flush=True)
+
+        # 1) 截面接口按日期批量拉取，按股票汇总新增行
+        new_by_code = {}
+        for day in sorted(need_by_date):
+            symbols = list(need_by_date[day].values())
+            day_parts = []
+            for i in range(0, len(VALUATION_FIELDS), VALUATION_FIELD_BATCH):
+                batch_fields = VALUATION_FIELDS[i:i + VALUATION_FIELD_BATCH]
+                data = stk_get_daily_valuation_pt(symbols=symbols, fields=','.join(batch_fields),
+                                                  trade_date=day, df=False)
+                if not data:
+                    continue
+                batch_df = pd.DataFrame(data)
+                keep = ['symbol'] + [f for f in batch_fields if f in batch_df.columns]
+                day_parts.append(batch_df[keep])
+            if not day_parts:
+                continue
+            day_df = day_parts[0]
+            for part in day_parts[1:]:
+                day_df = pd.merge(day_df, part, on='symbol', how='outer')
+            for record in day_df.to_dict('records'):
+                code = str(record.pop('symbol')).split('.')[1]
+                record['date'] = day
+                new_by_code.setdefault(code, []).append(record)
+            print(f"估值指标: {day} 截面获取 {len(day_df)} 只", flush=True)
+
+        # 2) 写回本地：每只股票只读写一次
+        def merge_write(code, new_rows):
+            file_path = os.path.join(base_dir, code[:2], f"{code}.parquet")
+            add_df = pd.DataFrame(new_rows)
+            if os.path.exists(file_path):
+                existing = pd.read_parquet(file_path)
+                cols = list(existing.columns) + [c for c in add_df.columns if c not in existing.columns]
+                merged = pd.concat([existing, add_df], ignore_index=True).reindex(columns=cols)
+            else:
+                merged = add_df
+            merged = merged.drop_duplicates(subset=['date'], keep='last')
+            merged = merged.sort_values('date').reset_index(drop=True)
+            merged.to_parquet(file_path, index=False)
+
+        with ThreadPoolExecutor(max_workers=VALUATION_WORKERS) as executor:
+            futures = [executor.submit(merge_write, code, rows) for code, rows in new_by_code.items()]
+            for fut in futures:
+                try:
+                    fut.result()
+                except Exception as e:
+                    print(f"估值指标写回失败: {e}")
+
+        # 3) 历史缺口较大的股票逐只区间下载
+        done = 0
+        with ThreadPoolExecutor(max_workers=VALUATION_WORKERS) as executor:
+            futures = {
+                executor.submit(self._download_one_valuation, code, start_date, end_date, base_dir): code
+                for code in fallback
+            }
+            for fut in as_completed(futures):
+                code = futures[fut]
+                done += 1
+                try:
+                    fut.result()
+                except Exception as e:
+                    print(f"估值指标下载失败 {code}: {e}")
+                if done % 200 == 0:
+                    print(f"估值指标回补进度 {done}/{len(fallback)}", flush=True)
+        print(f"估值指标下载完成: 截面 {len(new_by_code)} 只，回补 {done}/{len(fallback)}", flush=True)
+
+    def _list_local_kline_codes(self):
+        """列出本地 kline 目录下已有的 6 位股票代码"""
+        codes = []
+        for path in sorted(glob.glob(os.path.join('stocks', 'kline', '*', '*.parquet'))):
+            code = os.path.basename(path)[:-8]
+            if len(code) == 6:
+                codes.append(code)
+        return codes
+
+    def _download_one_valuation(self, stock_code, start_date, end_date, base_dir):
+        """下载单只股票的估值指标全字段数据，增量追加到本地 Parquet"""
+        stock_code = str(stock_code).zfill(6)
+        symbol = self.get_stock_symbol(stock_code)
+        code = symbol.split('.')[1]
+
+        file_path = os.path.join(base_dir, code[:2], f"{code}.parquet")
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+
+        existing_df = None
+        last_date = None
+        if os.path.exists(file_path):
+            existing_df = pd.read_parquet(file_path)
+            if not existing_df.empty:
+                last_date = existing_df['date'].max()
+
+        download_start = start_date
+        if last_date:
+            next_date = (datetime.strptime(last_date, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+            download_start = max(start_date, next_date)
+        if download_start > end_date:
+            return
+
+        merged = None
+        for i in range(0, len(VALUATION_FIELDS), VALUATION_FIELD_BATCH):
+            batch_fields = VALUATION_FIELDS[i:i + VALUATION_FIELD_BATCH]
+            val_data = stk_get_daily_valuation(
+                symbol=symbol,
+                fields=','.join(batch_fields),
+                start_date=download_start,
+                end_date=end_date,
+                df=False
+            )
+            if not val_data:
+                continue
+            batch_df = pd.DataFrame(val_data)
+            batch_df['date'] = batch_df['trade_date']
+            keep = ['date'] + [f for f in batch_fields if f in batch_df.columns]
+            batch_df = batch_df[keep]
+            if merged is None:
+                merged = batch_df
+            else:
+                merged = pd.merge(merged, batch_df, on='date', how='outer')
+
+        if merged is None or merged.empty:
+            return
+
+        if existing_df is not None and not existing_df.empty:
+            merged = pd.concat([existing_df, merged], ignore_index=True)
+            merged = merged.drop_duplicates(subset=['date'], keep='last')
+
+        merged = merged.sort_values('date').reset_index(drop=True)
+        merged.to_parquet(file_path, index=False)
+
+    def download_finance_tables(self, stock_list=None, start_date=None, end_date=None, table_dirs=None, stall_exit=False):
+        """下载四张财务报表（利润表/现金流量表/财务主要指标/财务衍生指标）到本地 Parquet
+
+        参考估值指标的处理方式：首次从 FINANCE_BACKFILL_START 全量下载，之后按每只股票
+        本地最新报告期增量下载；尚未到下一报告期截止日的股票直接跳过。
+        报表口径为合并口径（data_type=None：有调整用 102，否则退 101/100）。
+        存储路径：stocks/finance/{lrb|xjllb|zyzb|yszb}/{代码前两位}/{代码}.parquet
+
+        table_dirs: 需要下载的表目录列表，None 表示全部四张表
+        """
+        if end_date is None:
+            end_date = datetime.now().strftime('%Y-%m-%d')
+        if start_date is None:
+            start_date = FINANCE_BACKFILL_START
+        if stock_list is None:
+            stock_list = self._list_local_kline_codes()
+        tables = [t for t in FINANCE_TABLES if not table_dirs or t['dir'] in table_dirs]
+        if not tables:
+            print("财务报表下载跳过: 未匹配到表名", flush=True)
+            return
+
+        base_dir = os.path.join('stocks', 'finance')
+        # 先在主线程顺序判断每只股票是否需要下载，避免并发读取大量 Parquet 造成卡顿
+        tasks = []
+        skipped = 0
+        seen_codes = set()
+        for code in stock_list:
+            code = str(code).zfill(6)
+            if code in seen_codes:
+                continue
+            seen_codes.add(code)
+            if len(seen_codes) % 5000 == 0:
+                print(f"财务报表预检 {len(seen_codes)} 只...", flush=True)
+            symbol = self.get_stock_symbol(code)
+            local_code = symbol.split('.')[1]
+            for table in tables:
+                file_path = os.path.join(base_dir, table['dir'], local_code[:2], f"{local_code}.parquet")
+                stock_start = self._finance_stock_start(file_path, start_date)
+                if stock_start is None:
+                    skipped += 1
+                    continue
+                tasks.append((code, table, stock_start))
+
+        total = len(tasks)
+        print(f"财务报表下载开始: {len(seen_codes)} 只 × {len(tables)} 张表，待下载 {total} 个任务，"
+              f"已是最新跳过 {skipped} 个，日期范围 {start_date} ~ {end_date}", flush=True)
+        if total == 0:
+            print("财务报表下载完成: 无需下载", flush=True)
+            return
+        done = 0
+        last_progress = [time.time()]
+
+        def _watchdog():
+            while True:
+                time.sleep(30)
+                idle = time.time() - last_progress[0]
+                if idle > FINANCE_STALL_TIMEOUT:
+                    print(f"财务报表下载卡死: 已 {int(idle)} 秒无任务完成，退出进程以便自动重启", flush=True)
+                    os._exit(2)
+
+        if stall_exit:
+            threading.Thread(target=_watchdog, daemon=True).start()
+        with ThreadPoolExecutor(max_workers=FINANCE_WORKERS) as executor:
+            futures = {
+                executor.submit(self._download_one_finance_table, code, table, stock_start, end_date, base_dir): (code, table)
+                for code, table, stock_start in tasks
+            }
+            for fut in as_completed(futures):
+                code, table = futures[fut]
+                done += 1
+                last_progress[0] = time.time()
+                try:
+                    fut.result()
+                except Exception as e:
+                    print(f"{table['name']}下载失败 {code}: {e}", flush=True)
+                if done % 1000 == 0:
+                    print(f"财务报表下载进度 {done}/{total}", flush=True)
+        print(f"财务报表下载完成: {done}/{total}", flush=True)
+
+    def _finance_stock_start(self, file_path, start_date):
+        """返回该报表应下载的起始日期；None 表示本地已是最新，无需下载"""
+        if not os.path.exists(file_path):
+            return start_date
+        try:
+            dates = pd.read_parquet(file_path, columns=['rpt_date'])['rpt_date']
+        except Exception:
+            return start_date
+        if dates.empty:
+            return start_date
+        latest_dt = datetime.strptime(str(dates.max())[:10], '%Y-%m-%d').date()
+        quarter_ends = [
+            datetime(latest_dt.year, 3, 31).date(),
+            datetime(latest_dt.year, 6, 30).date(),
+            datetime(latest_dt.year, 9, 30).date(),
+            datetime(latest_dt.year, 12, 31).date(),
+        ]
+        next_end = next((q for q in quarter_ends if q > latest_dt),
+                        datetime(latest_dt.year + 1, 3, 31).date())
+        # 尚未到下一报告期截止日，不会产生新报告期
+        if datetime.now().date() < next_end:
+            return None
+        return (latest_dt + timedelta(days=1)).strftime('%Y-%m-%d')
+
+    def _download_one_finance_table(self, stock_code, table, stock_start, end_date, base_dir):
+        """下载单只股票的单张财务报表，按 (rpt_date, rpt_type) 去重后追加到本地 Parquet"""
+        stock_code = str(stock_code).zfill(6)
+        symbol = self.get_stock_symbol(stock_code)
+        code = symbol.split('.')[1]
+        fields = table['fields']
+
+        file_path = os.path.join(base_dir, table['dir'], code[:2], f"{code}.parquet")
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+
+        existing_df = None
+        existing_keys = set()
+        if os.path.exists(file_path):
+            existing_df = pd.read_parquet(file_path)
+            if not existing_df.empty:
+                existing_keys = set(zip(existing_df['rpt_date'].astype(str),
+                                        existing_df['rpt_type'].astype(int)))
+
+        merged = {}
+        for i in range(0, len(fields), FINANCE_FIELD_BATCH):
+            chunk = fields[i:i + FINANCE_FIELD_BATCH]
+            ret = table['func'](
+                symbol, ','.join(chunk), rpt_type=None, data_type=FINANCE_DATA_TYPE,
+                start_date=stock_start, end_date=end_date, df=False)
+            if not ret:
+                continue
+            for rec in ret:
+                rpt_date = str(rec.get('rpt_date') or '')[:10]
+                rpt_type_v = int(rec.get('rpt_type') or 0)
+                key = (rpt_date, rpt_type_v)
+                item = merged.get(key)
+                if item is None:
+                    raw_dt = rec.get('data_type')
+                    item = {
+                        'rpt_date': rpt_date,
+                        'rpt_type': rpt_type_v,
+                        'data_type': int(raw_dt) if raw_dt is not None else None,
+                        'pub_date': str(rec.get('pub_date') or '')[:10],
+                    }
+                    merged[key] = item
+                for field_name in chunk:
+                    item[field_name] = None if pd.isna(rec.get(field_name)) else rec.get(field_name)
+
+        if not merged:
+            return
+        new_items = [v for k, v in merged.items() if k not in existing_keys]
+        if not new_items:
+            return
+
+        new_df = pd.DataFrame(new_items)
+        if existing_df is not None and not existing_df.empty:
+            out = pd.concat([existing_df, new_df], ignore_index=True)
+            out = out.drop_duplicates(subset=['rpt_date', 'rpt_type'], keep='last')
+        else:
+            out = new_df
+        out = out.sort_values(['rpt_date', 'rpt_type']).reset_index(drop=True)
+        base_cols = ['rpt_date', 'rpt_type', 'data_type', 'pub_date']
+        cols = base_cols + [f for f in fields if f in out.columns]
+        out = out[[c for c in cols if c in out.columns]]
+        out.to_parquet(file_path, index=False)
 
 
 def get_cash_debt_ratio(stock_code):
